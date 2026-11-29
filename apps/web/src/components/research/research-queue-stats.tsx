@@ -21,8 +21,8 @@ export function ResearchQueueStats({ stats, isLoading }: Props) {
       {CARDS.map((card) => (
         <Card key={card.key} className="border-border">
           <CardContent className="pt-6">
-            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{card.label}</div>
-            <div className="mt-2 text-3xl font-semibold tabular-nums">
+            <div className="text-xs font-medium text-muted-foreground">{card.label}</div>
+            <div className="mt-2 font-mono text-3xl font-medium tabular-nums">
               {isLoading ? '—' : stats?.[card.key] ?? 0}
             </div>
             <p className="mt-1 text-xs text-muted-foreground">{card.hint}</p>

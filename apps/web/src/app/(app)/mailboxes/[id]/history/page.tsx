@@ -60,7 +60,7 @@ export default function MailboxHistoryPage() {
                     {entry.status}
                   </Badge>
                   {entry.errorCategory && (
-                    <span className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {entry.errorCategory.replace(/_/g, ' ')}
                     </span>
                   )}

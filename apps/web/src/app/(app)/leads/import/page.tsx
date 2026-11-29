@@ -168,7 +168,7 @@ export default function ImportPage() {
             return (
               <div key={label} className="flex items-center gap-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-                  i <= currentIdx ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+ i <= currentIdx ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
                 }`}>
                   {i < currentIdx ? <Check className="h-3 w-3" /> : i + 1}
                 </div>
@@ -441,7 +441,7 @@ function StatTile({ label, value, color }: { label: string; value: number; color
   };
   return (
     <div className="rounded-lg border border-border p-3 text-center">
-      <p className={`text-2xl font-bold ${color ? colorMap[color] ?? 'text-foreground' : 'text-foreground'}`}>{value}</p>
+      <p className={`text-2xl font-semibold ${color ? colorMap[color] ?? 'text-foreground' : 'text-foreground'}`}>{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

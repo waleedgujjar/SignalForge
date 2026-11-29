@@ -187,6 +187,7 @@ export async function checkDomainAuth(
   if (dmarc) {
     result.dmarcStatus = dmarc.status;
     result.dmarcPolicy = dmarc.policy;
+    result.dmarcRecord = dmarc.record;
   }
   if (mx) {
     result.mxStatus = mx;

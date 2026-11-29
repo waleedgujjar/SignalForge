@@ -16,11 +16,11 @@ export function EmptyState({ icon: Icon, title, description, action, className }
   return (
     <div className={cn('flex flex-col items-center justify-center py-16 text-center', className)}>
       {Icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted">
-          <Icon className="h-6 w-6 text-muted-foreground" />
+        <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-border">
+          <Icon className="h-4 w-4 stroke-[1.5] text-muted-foreground" />
         </div>
       )}
-      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      <h3 className="text-base font-medium text-foreground">{title}</h3>
       <p className="mt-2 max-w-sm text-sm text-muted-foreground">{description}</p>
       {action && (
         <Button onClick={action.onClick} className="mt-6">

@@ -6,6 +6,15 @@ import {
   validateTemplate,
 } from '@signalforge/email';
 import type { CampaignValidationResult, ScheduleConfig, ValidationCheck } from './types.js';
+import {
+  linkAlignmentChecks,
+  openTrackingCheck,
+  placementEvidenceCheck,
+  recentContactCheck,
+} from './deliverability-checks.js';
+
+const RECENT_CONTACT_DAYS = 7;
+const PLACEMENT_LOOKBACK_DAYS = 14;
 
 function parseScheduleConfig(raw: unknown): ScheduleConfig {
   if (!raw || typeof raw !== 'object') return {};
@@ -279,6 +288,46 @@ export class CampaignValidationService {
           });
         }
       }
+    }
+
+    // How the message is built and who it goes to (warnings only).
+    checks.push(
+      ...linkAlignmentChecks(domains, {
+        apiUrl: process.env.API_URL,
+        publicApiUrl: process.env.PUBLIC_API_URL,
+        trackingHosts: process.env.TRACKING_HOSTS,
+      }),
+    );
+    checks.push(openTrackingCheck(campaign.trackOpens));
+
+    const leadIds = campaign.campaignLeads.map((cl) => cl.leadId);
+    if (leadIds.length > 0) {
+      const recent = await prisma.emailMessage.findMany({
+        where: {
+          workspaceId,
+          leadId: { in: leadIds },
+          campaignId: { not: campaign.id },
+          status: 'SENT',
+          sentAt: { gte: new Date(Date.now() - RECENT_CONTACT_DAYS * 86_400_000) },
+        },
+        select: { leadId: true },
+        distinct: ['leadId'],
+      });
+      checks.push(recentContactCheck(recent.length, leadIds.length, RECENT_CONTACT_DAYS));
+    }
+
+    if (mailboxIds.size > 0) {
+      const tests = await prisma.inboxPlacementTest.findMany({
+        where: {
+          workspaceId,
+          mailboxId: { in: [...mailboxIds] },
+          createdAt: { gte: new Date(Date.now() - PLACEMENT_LOOKBACK_DAYS * 86_400_000) },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: { createdAt: true, results: { select: { observedFolder: true } } },
+      });
+      checks.push(placementEvidenceCheck(tests, PLACEMENT_LOOKBACK_DAYS));
     }
 
     // Content quality: suspicious links and spammy subjects.

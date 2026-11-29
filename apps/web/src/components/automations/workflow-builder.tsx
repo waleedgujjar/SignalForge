@@ -152,7 +152,7 @@ export function WorkflowBuilder({ initialNodes, initialEdges, onChange }: Workfl
           <ScrollArea className="h-[calc(100vh-16rem)] px-3 pb-3">
             {Object.entries(NODE_LIBRARY).map(([group, items]) => (
               <div key={group} className="mb-4">
-                <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">{group}</p>
+                <p className="mb-2 text-xs text-muted-foreground">{group}</p>
                 <div className="space-y-1">
                   {items.map((item) => (
                     <Button

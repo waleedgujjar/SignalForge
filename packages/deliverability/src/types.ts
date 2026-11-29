@@ -148,6 +148,8 @@ export interface DomainAuthResult {
   mxStatus: DnsCheckStatus;
   spfRecord: string | null;
   dmarcPolicy: string | null;
+  /// The raw DMARC record (for rua/ruf/pct parsing); null when absent.
+  dmarcRecord?: string | null;
   dkimSelectors: Array<{ selector: string; status: DnsCheckStatus; record: string | null }>;
   lastError: string | null;
   checkedAt: Date;

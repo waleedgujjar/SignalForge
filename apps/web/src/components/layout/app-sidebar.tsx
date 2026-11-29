@@ -21,12 +21,12 @@ import {
   Shuffle,
   Flame,
   Inbox,
+  MailCheck,
   ShieldCheck,
   Fingerprint,
   BarChart3,
   Workflow,
   Plus,
-  Sparkles,
   SearchCheck,
   Database,
 } from 'lucide-react';
@@ -86,6 +86,7 @@ const navigation: NavSection[] = [
       { href: '/analytics', label: 'Analytics', icon: BarChart3 },
       { href: '/deliverability', label: 'Deliverability', icon: ShieldCheck },
       { href: '/deliverability/domains', label: 'Domain Auth', icon: Fingerprint },
+      { href: '/deliverability/placement', label: 'Inbox Placement', icon: MailCheck },
     ],
   },
   {
@@ -156,42 +157,31 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
       <aside
         className={cn(
           'relative flex h-full flex-col border-r border-sidebar-border/80 bg-sidebar',
-          collapsed ? 'w-[72px]' : 'w-[272px]',
+          collapsed ? 'w-16' : 'w-64',
         )}
       >
-        {/* Ambient glow */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-[radial-gradient(ellipse_at_top,_rgba(37,99,235,0.18),_transparent_70%)]" />
-
         {/* Brand + workspace */}
-        <div className="relative z-10 border-b border-sidebar-border/60 p-4">
+        <div className="relative z-10 border-b border-sidebar-border p-4">
           {!collapsed ? (
             <div className="space-y-4">
-              <Link href="/dashboard" className="flex items-center gap-2.5 no-underline">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/25">
-                  <Sparkles className="h-4 w-4 text-white" />
-                </div>
-                <div>
-                  <p className="text-[15px] font-semibold tracking-tight text-white">
-                    Signal<span className="text-primary">Forge</span>
-                  </p>
-                  <p className="text-[11px] text-sidebar-muted-foreground">Outbound Intelligence</p>
-                </div>
+              <Link href="/dashboard" className="flex h-8 items-center px-2 no-underline">
+                <span className="text-base font-semibold text-sidebar-accent-foreground">SignalForge</span>
               </Link>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex w-full items-center gap-3 rounded-xl border border-sidebar-border/80 bg-sidebar-accent/60 px-3 py-2.5 text-left transition-all hover:border-primary/30 hover:bg-sidebar-accent"
+                    className="flex w-full items-center gap-3 rounded-lg border border-sidebar-border bg-sidebar-accent/50 px-2 py-2 text-left transition-colors hover:bg-sidebar-accent"
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-sm font-bold text-primary">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-sidebar-accent text-sm font-medium text-sidebar-accent-foreground">
                       {workspace?.name?.[0]?.toUpperCase() ?? 'S'}
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
                         {workspace?.name ?? 'Workspace'}
                       </p>
-                      <p className="truncate text-[11px] text-sidebar-muted-foreground">
+                      <p className="truncate text-xs text-sidebar-muted-foreground">
                         {workspaces?.length ?? 0} workspace{(workspaces?.length ?? 0) === 1 ? '' : 's'}
                       </p>
                     </div>
@@ -211,7 +201,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                       }}
                       className={cn('gap-2', ws.id === workspace?.id && 'bg-accent')}
                     >
-                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10 text-[10px] font-bold text-primary">
+                      <div className="flex h-6 w-6 items-center justify-center rounded-md bg-secondary text-xs font-medium text-foreground">
                         {ws.name[0]?.toUpperCase()}
                       </div>
                       <span className="truncate">{ws.name}</span>
@@ -220,7 +210,11 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <Button asChild size="sm" className="h-9 w-full gap-2 shadow-md shadow-primary/20">
+              <Button
+                asChild
+                size="sm"
+                className="h-9 w-full gap-2 bg-sidebar-accent-foreground text-sidebar shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-white"
+              >
                 <Link href="/campaigns">
                   <Plus className="h-4 w-4" />
                   New campaign
@@ -231,13 +225,14 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
             <div className="flex flex-col items-center gap-3">
               <Link
                 href="/dashboard"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-blue-600 shadow-lg shadow-primary/25"
+                aria-label="SignalForge"
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-sidebar-accent text-sm font-semibold text-sidebar-accent-foreground no-underline"
               >
-                <Sparkles className="h-4 w-4 text-white" />
+                S
               </Link>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button asChild size="icon" className="h-9 w-9">
+                  <Button asChild size="icon" className="h-9 w-9 bg-sidebar-accent-foreground text-sidebar hover:bg-white">
                     <Link href="/campaigns">
                       <Plus className="h-4 w-4" />
                     </Link>
@@ -250,14 +245,12 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
         </div>
 
         {/* Navigation */}
-        <ScrollArea className="relative z-10 flex-1 px-3 py-2">
+        <ScrollArea className="relative z-10 flex-1 px-3 py-3">
           <nav className="pb-4">
             {navigation.map((section, i) => (
-              <div key={section.label} className={cn(i > 0 && 'mt-5')}>
+              <div key={section.label} className={cn(i > 0 && 'mt-6')}>
                 {!collapsed && (
-                  <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-muted-foreground/90">
-                    {section.label}
-                  </p>
+                  <p className="mb-2 px-2 text-xs text-sidebar-muted-foreground">{section.label}</p>
                 )}
                 <div className="space-y-0.5">
                   {section.items.map((item) => {
@@ -267,23 +260,20 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                         key={item.href}
                         href={item.disabled ? '#' : item.href}
                         className={cn(
-                          'group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-all duration-150',
+                          'group relative flex h-9 items-center gap-2.5 rounded-lg px-2 text-sm transition-colors duration-150',
                           active
-                            ? 'bg-gradient-to-r from-primary/20 to-primary/5 text-white shadow-sm shadow-primary/10'
-                            : 'text-sidebar-foreground hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground',
+                            ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                            : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground',
                           collapsed && 'justify-center px-2',
                           item.disabled && 'pointer-events-none opacity-40',
                         )}
                         aria-current={active ? 'page' : undefined}
                       >
-                        {active && (
-                          <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-primary shadow-[0_0_8px_rgba(37,99,235,0.6)]" />
-                        )}
                         <item.icon
                           className={cn(
-                            'h-[18px] w-[18px] shrink-0 transition-colors',
+                            'h-4 w-4 shrink-0 stroke-[1.5] transition-colors',
                             active
-                              ? 'text-primary'
+                              ? 'text-sidebar-primary'
                               : 'text-sidebar-muted-foreground group-hover:text-sidebar-accent-foreground',
                           )}
                         />
@@ -291,7 +281,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                           <>
                             <span className="truncate">{item.label}</span>
                             {item.badge && (
-                              <span className="ml-auto rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                              <span className="ml-auto font-mono text-xs text-sidebar-muted-foreground">
                                 {item.badge}
                               </span>
                             )}
@@ -318,18 +308,18 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
         </ScrollArea>
 
         {/* User */}
-        <div className="relative z-10 border-t border-sidebar-border/60 p-3">
+        <div className="relative z-10 border-t border-sidebar-border p-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl border border-transparent px-2 py-2 transition-all hover:border-sidebar-border/60 hover:bg-sidebar-accent/60',
+                  'flex w-full items-center gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-sidebar-accent/60',
                   collapsed && 'justify-center px-0',
                 )}
               >
-                <Avatar className="h-9 w-9 ring-2 ring-primary/20">
-                  <AvatarFallback className="bg-gradient-to-br from-primary/30 to-primary/10 text-xs font-semibold text-primary">
+                <Avatar className="h-8 w-8">
+                  <AvatarFallback className="bg-sidebar-accent text-xs font-medium text-sidebar-accent-foreground">
                     {initials(user?.name, user?.email)}
                   </AvatarFallback>
                 </Avatar>
@@ -339,7 +329,7 @@ export function AppSidebar({ collapsed }: AppSidebarProps) {
                       <p className="truncate text-sm font-medium text-sidebar-accent-foreground">
                         {user?.name ?? 'User'}
                       </p>
-                      <p className="truncate text-[11px] text-sidebar-muted-foreground">
+                      <p className="truncate text-xs text-sidebar-muted-foreground">
                         {user?.email ?? ''}
                       </p>
                     </div>

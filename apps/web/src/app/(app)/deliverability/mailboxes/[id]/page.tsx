@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, Play, ScanSearch } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { PageHeader } from '@/components/dashboard/page-header';
@@ -216,7 +216,7 @@ export default function MailboxDeliverabilityPage() {
           <div className="flex items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="h-4 w-4" />
+                <ScanSearch className="h-4 w-4" />
                 AI analysis
               </CardTitle>
               <CardDescription>
@@ -239,7 +239,7 @@ export default function MailboxDeliverabilityPage() {
             <p className="text-sm text-foreground">{analysis.summary}</p>
             {analysis.investigationAreas.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Worth investigating
                 </p>
                 <ul className="space-y-1">
@@ -253,7 +253,7 @@ export default function MailboxDeliverabilityPage() {
             )}
             {analysis.recommendations.length > 0 && (
               <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   Suggestions
                 </p>
                 <ul className="space-y-1">
@@ -278,7 +278,7 @@ export default function MailboxDeliverabilityPage() {
 function VelocityStat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 text-xl font-semibold tabular-nums">{value}</p>
     </div>
   );

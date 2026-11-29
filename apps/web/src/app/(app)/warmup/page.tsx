@@ -45,6 +45,8 @@ function attentionReason(account: WarmupAccountSummary): string | null {
   if (h && (h.protectionLevel === 'AT_RISK' || h.protectionLevel === 'CRITICAL')) {
     return h.protectionReason ?? `Mailbox reputation is ${h.protectionLevel.toLowerCase()} — warmup is holding.`;
   }
+  // Observed spam placement, or a recipient pool too small for the volume.
+  if (account.rampHolds && account.rampHolds.length > 0) return account.rampHolds[0] ?? null;
   return null;
 }
 

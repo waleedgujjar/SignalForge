@@ -323,6 +323,7 @@ export const campaignRoutes: FastifyPluginAsync = async (app) => {
         duplicateEnrollmentPolicy: body.duplicateEnrollmentPolicy,
         followUpsEnabled: body.followUpsEnabled,
         maxFollowUps: body.maxFollowUps,
+        trackOpens: body.trackOpens,
         replyHandlingPolicy: body.replyHandlingPolicy,
         mailboxIds: body.mailboxIds,
         actorUserId,

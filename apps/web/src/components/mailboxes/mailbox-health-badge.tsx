@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { SignalMeter, type SignalLevel } from '@/components/signal-meter';
 import type { MailboxHealthStatus } from '@/lib/api';
 
 const LABEL: Record<MailboxHealthStatus, string> = {
@@ -8,13 +8,19 @@ const LABEL: Record<MailboxHealthStatus, string> = {
   UNKNOWN: 'Untested',
 };
 
-const VARIANT: Record<MailboxHealthStatus, 'success' | 'warning' | 'destructive' | 'secondary'> = {
-  HEALTHY: 'success',
-  DEGRADED: 'warning',
-  UNHEALTHY: 'destructive',
-  UNKNOWN: 'secondary',
+const LEVEL: Record<MailboxHealthStatus, SignalLevel> = {
+  HEALTHY: 4,
+  DEGRADED: 2,
+  UNHEALTHY: 1,
+  UNKNOWN: 0,
 };
 
+/// Mailbox health on the signal meter (SignalForge's health signature).
 export function MailboxHealthBadge({ status }: { status: MailboxHealthStatus }) {
-  return <Badge variant={VARIANT[status]}>{LABEL[status]}</Badge>;
+  return (
+    <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+      <SignalMeter level={LEVEL[status]} label={LABEL[status]} />
+      {LABEL[status]}
+    </span>
+  );
 }

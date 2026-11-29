@@ -30,10 +30,10 @@ export function AnalyticsKpiCard({ card, higherIsBetter = true }: AnalyticsKpiCa
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="text-xs font-medium text-muted-foreground">
           {card.label}
         </div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums">
+        <div className="mt-2 font-mono text-3xl font-medium tabular-nums">
           {card.value.toLocaleString()}
         </div>
         {card.trend ? <TrendLine delta={card.trend.delta} higherIsBetter={higherIsBetter} /> : null}
@@ -61,7 +61,7 @@ export function AnalyticsMetricCard({
   return (
     <Card>
       <CardContent className="pt-6">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="text-xs font-medium text-muted-foreground">
           {label}
         </div>
         <div

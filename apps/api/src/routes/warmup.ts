@@ -12,6 +12,9 @@ import {
   InvalidRecipientEmailError,
   RecipientAlreadyExistsError,
   RecipientNotFoundError,
+  getPlacementHold,
+  getRecipientPoolHold,
+  maxWarmupPerRecipientPerDay,
 } from '@signalforge/warmup';
 import { mailboxUsageService } from '@signalforge/mailboxes';
 import {
@@ -192,18 +195,27 @@ export const warmupRoutes: FastifyPluginAsync = async (app) => {
     ]);
     const authByDomain = new Map(domainRows.map((r) => [r.domain, r]));
     const healthByMailbox = new Map(healthRows.map((r) => [r.mailboxId, r]));
+    const perRecipientCap = maxWarmupPerRecipientPerDay();
+    const poolHold = await getRecipientPoolHold(workspaceId, perRecipientCap);
     return Promise.all(
       mailboxes.map(async (mb) => {
         const domain = warmupDomainOf(mb.emailAddress);
         const timezone = mb.timezone || mb.workspace?.timezone || 'UTC';
         const usageDate = computeUsageDate(new Date(), timezone);
-        const usage = await prisma.mailboxDailyUsage.findUnique({
-          where: {
-            mailboxId_usageDate: { mailboxId: mb.id, usageDate: toUsageDate(usageDate) },
-          },
-        });
+        const [usage, placementHold] = await Promise.all([
+          prisma.mailboxDailyUsage.findUnique({
+            where: {
+              mailboxId_usageDate: { mailboxId: mb.id, usageDate: toUsageDate(usageDate) },
+            },
+          }),
+          getPlacementHold(mb.id),
+        ]);
         return {
           domain,
+          // Why the ramp is not climbing, beyond auth/health: a saturated
+          // recipient pool, or observed spam placement in the latest seed test.
+          rampHolds: [poolHold, placementHold].filter((h) => h.held).map((h) => h.reason ?? 'Ramp held'),
+          perRecipientDailyCap: perRecipientCap,
           mailbox: {
             id: mb.id,
             emailAddress: mb.emailAddress,

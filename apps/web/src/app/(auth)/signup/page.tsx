@@ -46,10 +46,10 @@ export default function SignupPage() {
   }
 
   return (
-    <Card className="border-border/50 bg-card/80 shadow-2xl shadow-black/40 backdrop-blur-xl">
-      <CardHeader className="space-y-2 pb-4 text-center">
-        <CardTitle className="text-2xl font-semibold tracking-tight">Create your account</CardTitle>
-        <CardDescription className="text-muted-foreground/80">
+    <Card className="w-full max-w-md shadow-none">
+      <CardHeader className="space-y-2 pb-4">
+        <CardTitle className="text-2xl font-medium">Create your account</CardTitle>
+        <CardDescription>
           Start building your outbound engine
         </CardDescription>
       </CardHeader>
@@ -61,7 +61,7 @@ export default function SignupPage() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="text-xs font-medium text-muted-foreground">
                     Full name
                   </FormLabel>
                   <FormControl>
@@ -81,7 +81,7 @@ export default function SignupPage() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="text-xs font-medium text-muted-foreground">
                     Email
                   </FormLabel>
                   <FormControl>
@@ -102,7 +102,7 @@ export default function SignupPage() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="text-xs font-medium text-muted-foreground">
                     Password
                   </FormLabel>
                   <FormControl>
@@ -133,7 +133,7 @@ export default function SignupPage() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="text-xs font-medium text-muted-foreground">
                     Confirm password
                   </FormLabel>
                   <FormControl>
@@ -166,7 +166,7 @@ export default function SignupPage() {
             )}
             <Button
               type="submit"
-              className="group h-11 w-full gap-2 text-sm font-medium shadow-lg shadow-primary/20 transition-all hover:shadow-primary/30"
+              className="group h-11 w-full gap-2 text-sm font-medium transition-colors hover:"
               disabled={form.formState.isSubmitting}
             >
               {form.formState.isSubmitting ? (

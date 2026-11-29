@@ -371,6 +371,7 @@ export const updateCampaignSchema = createCampaignSchema.partial().extend({
   followUpsEnabled: z.boolean().optional(),
   maxFollowUps: z.number().int().min(1).max(5).optional(),
   disableFollowUpsConfirmed: z.boolean().optional(),
+  trackOpens: z.boolean().optional(),
 });
 
 export const campaignListQuerySchema = z.object({
@@ -1453,4 +1454,40 @@ export const suppressionListQuerySchema = z.object({
   reason: z.enum(['MANUAL', 'UNSUBSCRIBED', 'BOUNCED', 'SPAM_COMPLAINT', 'INVALID', 'RISKY']).optional(),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(200).default(50),
+});
+
+// ─── Inbox placement tests ────────────────────────────────────────────────────
+
+export const PLACEMENT_FOLDER_VALUES = [
+  'UNREPORTED',
+  'PRIMARY',
+  'INBOX',
+  'PROMOTIONS',
+  'UPDATES',
+  'SPAM',
+  'NOT_RECEIVED',
+  'OTHER',
+] as const;
+
+export const createPlacementTestSchema = z.object({
+  mailboxId: z.string().min(1),
+  campaignId: z.string().min(1).optional().nullable(),
+  seedEmails: z.array(z.string()).min(1).max(10),
+  subject: z.string().max(500).optional(),
+  body: z.string().max(20_000).optional(),
+  trackOpens: z.boolean().optional(),
+});
+
+export const reportPlacementResultSchema = z.object({
+  observedFolder: z.enum(PLACEMENT_FOLDER_VALUES),
+  note: z.string().max(500).optional().nullable(),
+});
+
+export const placementTestListQuerySchema = z.object({
+  mailboxId: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+
+export const placementCompareQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(180).default(30),
 });

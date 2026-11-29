@@ -70,7 +70,7 @@ function Stat({
 }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <div className="mt-1 flex items-center gap-2">
         <span className="text-xl font-semibold tabular-nums">{value}</span>
         {badge}

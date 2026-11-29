@@ -23,10 +23,10 @@ export function DeliverabilityMetricCard({
   return (
     <Card className="border-border">
       <CardContent className="pt-6">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="text-xs font-medium text-muted-foreground">
           {label}
         </div>
-        <div className="mt-2 text-3xl font-semibold tabular-nums">{value}</div>
+        <div className="mt-2 font-mono text-3xl font-medium tabular-nums">{value}</div>
         {trend ? <TrendIndicator trend={trend} higherIsBetter={higherIsBetter} /> : null}
         {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>

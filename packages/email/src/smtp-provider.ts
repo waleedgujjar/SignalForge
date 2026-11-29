@@ -19,6 +19,22 @@ export interface SmtpConfig {
   encryption: 'NONE' | 'TLS' | 'SSL';
   fromEmail: string;
   fromName: string;
+  /// Hostname announced in EHLO. Defaults to the From domain (see ehloNameFor).
+  ehloName?: string;
+}
+
+/**
+ * The hostname this client announces in SMTP EHLO. Without it nodemailer uses
+ * os.hostname(), which inside Docker is the bare container id (e.g.
+ * "3f9c2a71b0de") — not a fully-qualified domain. The receiving server records
+ * it in the first Received: header, and a non-FQDN HELO is a well-known spam
+ * signal. The From domain is a valid FQDN and aligns with the sender identity.
+ */
+export function ehloNameFor(config: Pick<SmtpConfig, 'ehloName' | 'fromEmail'>): string | undefined {
+  if (config.ehloName?.trim()) return config.ehloName.trim();
+  const at = config.fromEmail.lastIndexOf('@');
+  const domain = at === -1 ? '' : config.fromEmail.slice(at + 1).trim().toLowerCase();
+  return domain.includes('.') ? domain : undefined;
 }
 
 export interface SendEmailInput {
@@ -43,10 +59,12 @@ export interface EmailProvider {
 
 export function createSmtpProvider(config: SmtpConfig): EmailProvider {
   const secure = config.encryption === 'SSL';
+  const name = ehloNameFor(config);
   const transporter: Transporter = nodemailer.createTransport({
     host: config.host,
     port: config.port,
     secure,
+    ...(name ? { name } : {}),
     auth: {
       user: config.username,
       pass: config.password,

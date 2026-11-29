@@ -93,7 +93,7 @@ export default function WebsiteIntelligencePage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">Website Intelligence</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Website Intelligence</h1>
         <Button asChild>
           <Link href="/website-intelligence/studio">
             <Plus className="mr-2 h-4 w-4" />

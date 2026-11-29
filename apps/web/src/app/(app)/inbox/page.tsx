@@ -7,7 +7,7 @@ import {
   Mail,
   MoreHorizontal,
   Search,
-  Sparkles,
+  PenLine,
   StickyNote,
 } from 'lucide-react';
 import * as React from 'react';
@@ -288,7 +288,7 @@ export default function InboxPage() {
         {/* Folder filters */}
         <Card className="flex w-full shrink-0 flex-col border-border lg:w-52">
           <div className="border-b border-border p-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               Folders
             </p>
           </div>
@@ -328,7 +328,7 @@ export default function InboxPage() {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search conversations..."
+                placeholder="Search conversations"
                 className="pl-9"
               />
             </div>
@@ -510,7 +510,7 @@ export default function InboxPage() {
                   <>
                     <Separator />
                     <div className="py-3">
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      <p className="mb-2 text-xs font-semibold text-muted-foreground">
                         Notes
                       </p>
                       <div className="space-y-2">
@@ -541,14 +541,14 @@ export default function InboxPage() {
                     onClick={() => composeDraftMutation.mutate()}
                     disabled={composeDraftMutation.isPending}
                   >
-                    <Sparkles className="mr-2 h-4 w-4" />
+                    <PenLine className="mr-2 h-4 w-4" />
                     Draft
                   </Button>
                 </div>
                 <Textarea
                   value={replyBody}
                   onChange={(e) => setReplyBody(e.target.value)}
-                  placeholder="Write your reply..."
+                  placeholder="Write your reply"
                   rows={4}
                 />
                 <div className="flex flex-wrap items-center gap-2">
@@ -566,7 +566,7 @@ export default function InboxPage() {
                     <Input
                       value={noteText}
                       onChange={(e) => setNoteText(e.target.value)}
-                      placeholder="Add an internal note..."
+                      placeholder="Add an internal note"
                       className="min-w-0"
                     />
                     <Button

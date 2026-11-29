@@ -111,7 +111,7 @@ function LeadDetailSheet({
         <div className="mt-6 space-y-6">
           {/* Contact */}
           <section className="space-y-3">
-            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Briefcase className="h-3.5 w-3.5" /> Contact
             </h3>
             <div className="grid gap-2 text-sm">
@@ -131,7 +131,7 @@ function LeadDetailSheet({
 
           {/* Email */}
           <section className="space-y-3">
-            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Mail className="h-3.5 w-3.5" /> Email
             </h3>
             <div className="space-y-2 text-sm">
@@ -161,7 +161,7 @@ function LeadDetailSheet({
 
           {/* Phone & Website */}
           <section className="space-y-3">
-            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <Globe className="h-3.5 w-3.5" /> Contact Info
             </h3>
             <div className="grid gap-2 text-sm">
@@ -196,7 +196,7 @@ function LeadDetailSheet({
 
           {/* Location */}
           <section className="space-y-3">
-            <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
               <MapPin className="h-3.5 w-3.5" /> Location
             </h3>
             <div className="text-sm">
@@ -210,11 +210,11 @@ function LeadDetailSheet({
 
           {/* Qualification */}
           <section className="space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-semibold text-muted-foreground">
               Qualification
             </h3>
             <div className="flex items-center gap-3">
-              <div className="text-3xl font-bold tabular-nums">{lead.icpFitScore ?? '—'}</div>
+              <div className="font-mono text-3xl font-medium tabular-nums">{lead.icpFitScore ?? '—'}</div>
               <div>
                 {lead.qualified ? (
                   <Badge>Qualified</Badge>

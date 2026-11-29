@@ -688,7 +688,7 @@ function StatTile({ label, value, color }: { label: string; value: number; color
   };
   return (
     <div className="rounded-lg border border-border p-3 text-center">
-      <p className={`text-xl font-bold ${color ? colorMap[color] ?? '' : ''}`}>{value.toLocaleString()}</p>
+      <p className={`text-xl font-semibold ${color ? colorMap[color] ?? '' : ''}`}>{value.toLocaleString()}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

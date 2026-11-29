@@ -35,6 +35,17 @@ export const envSchema = z.object({
   // domain so the web app's own host receives it too (its middleware gates
   // protected pages on the cookie). Unset → host-only cookie (proxy setups).
   SESSION_COOKIE_DOMAIN: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Branded link host per sending domain for unsubscribe and open-tracking links
+  // (comma-separated `domain=https://host`, e.g.
+  // `rankologic.com=https://link.rankologic.com`). Each host must resolve to
+  // this API. Unset → links use API_URL, which is on a different domain than
+  // the From address of mail sent from other domains.
+  TRACKING_HOSTS: z.preprocess(emptyToUndefined, z.string().optional()),
+  // Public base URL of this API for links inside emails (unsubscribe, open
+  // tracking), e.g. https://api.websiterankerrs.tech. On the VPS API_URL is the
+  // internal Docker address (http://api:4000), which recipients cannot reach —
+  // it must never appear in an email. Falls back to API_URL when unset.
+  PUBLIC_API_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
   WEB_PORT: z.coerce.number().int().positive().default(3000),
   API_PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.string().min(1),

@@ -49,7 +49,7 @@ export default function CampaignLayout({ children }: { children: React.ReactNode
           <Skeleton className="h-8 w-64" />
         ) : (
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{campaign?.name ?? 'Campaign'}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{campaign?.name ?? 'Campaign'}</h1>
             {campaign && <CampaignStatusBadge status={campaign.status} />}
           </div>
         )}

@@ -30,6 +30,7 @@ import { smtpRotationRoutes } from './routes/smtp-rotation.js';
 import { warmupRoutes } from './routes/warmup.js';
 import { inboxRoutes } from './routes/inbox.js';
 import { deliverabilityRoutes } from './routes/deliverability.js';
+import { placementTestRoutes } from './routes/placement-tests.js';
 import { analyticsRoutes } from './routes/analytics.js';
 import { automationsRoutes } from './routes/automations.js';
 import { smartImportRoutes } from './routes/smart-import.js';
@@ -159,6 +160,7 @@ export async function buildApp() {
   await app.register(warmupRoutes, { prefix: '/warmup' });
   await app.register(inboxRoutes, { prefix: '/inbox' });
   await app.register(deliverabilityRoutes, { prefix: '/deliverability' });
+  await app.register(placementTestRoutes, { prefix: '/deliverability/placement-tests' });
   await app.register(analyticsRoutes, { prefix: '/analytics' });
   await app.register(automationsRoutes, { prefix: '/automations' });
   await app.register(smartImportRoutes, { prefix: '/leads' });

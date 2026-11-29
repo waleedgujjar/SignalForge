@@ -20,7 +20,7 @@ function ScoreCircle({ score, label, size = 'md' }: { score: number | null; labe
   return (
     <div className="flex flex-col items-center gap-1">
       <div className={`${dim} rounded-full border-4 border-muted flex items-center justify-center`}>
-        <span className={`${textSize} font-bold ${color}`}>{score}</span>
+        <span className={`${textSize} font-semibold ${color}`}>{score}</span>
       </div>
       <span className="text-xs text-muted-foreground">{label}</span>
     </div>

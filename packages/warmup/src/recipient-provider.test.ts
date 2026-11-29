@@ -17,6 +17,8 @@ interface Config {
 
 const recipients: Recipient[] = [];
 const configs = new Map<string, Config>();
+/// Existing warmup jobs today, per recipient id (for the daily cap).
+const jobsToday = new Map<string, number>();
 
 vi.mock('@signalforge/database', () => ({
   prisma: {
@@ -45,6 +47,12 @@ vi.mock('@signalforge/database', () => ({
           .map((r) => ({ id: r.id, email: r.email, name: r.name }));
       },
     },
+    warmupJob: {
+      groupBy: async ({ where }: { where: { recipientId: { in: string[] } } }) =>
+        where.recipientId.in
+          .filter((id) => jobsToday.has(id))
+          .map((id) => ({ recipientId: id, _count: { _all: jobsToday.get(id) ?? 0 } })),
+    },
     emailWarmupConfig: {
       findUnique: async ({ where }: { where: { mailboxId: string } }) => {
         return configs.get(where.mailboxId) ?? null;
@@ -68,6 +76,78 @@ vi.mock('@signalforge/database', () => ({
 beforeEach(() => {
   recipients.length = 0;
   configs.clear();
+  jobsToday.clear();
+});
+
+function addRecipients(count: number) {
+  for (let i = 1; i <= count; i += 1) {
+    recipients.push({
+      id: 'r_' + i,
+      email: 'r' + i + '@example.com',
+      name: null,
+      enabled: true,
+      consentConfirmed: true,
+      workspaceId: 'ws_1',
+      createdAt: new Date(Date.UTC(2026, 0, i)),
+    });
+  }
+}
+
+describe('per-recipient daily cap', () => {
+  const usageDate = new Date('2026-11-24T00:00:00Z');
+
+  it('skips recipients who already reached the cap today', async () => {
+    const { UserConfiguredRecipientProvider } = await import('./recipient-provider.js');
+    configs.set('mb_1', { mailboxId: 'mb_1', lastRecipientId: null });
+    addRecipients(3);
+    jobsToday.set('r_1', 2);
+    const provider = new UserConfiguredRecipientProvider();
+    const selected = await provider.select({
+      workspaceId: 'ws_1',
+      mailboxId: 'mb_1',
+      excludeEmail: 'sender@example.com',
+      usageDate,
+      maxPerRecipientPerDay: 2,
+    });
+    expect(selected?.id).toBe('r_2');
+  });
+
+  it('returns null once every recipient is at the cap, instead of flooding them', async () => {
+    const { UserConfiguredRecipientProvider } = await import('./recipient-provider.js');
+    configs.set('mb_1', { mailboxId: 'mb_1', lastRecipientId: null });
+    addRecipients(3);
+    for (const id of ['r_1', 'r_2', 'r_3']) jobsToday.set(id, 2);
+    const provider = new UserConfiguredRecipientProvider();
+    const selected = await provider.select({
+      workspaceId: 'ws_1',
+      mailboxId: 'mb_1',
+      excludeEmail: 'sender@example.com',
+      usageDate,
+      maxPerRecipientPerDay: 2,
+    });
+    expect(selected).toBeNull();
+    // The rotation cursor is untouched when nothing is selected.
+    expect(configs.get('mb_1')?.lastRecipientId).toBeNull();
+  });
+
+  it('ignores the cap when no usage date is given (backward compatible)', async () => {
+    const { UserConfiguredRecipientProvider } = await import('./recipient-provider.js');
+    configs.set('mb_1', { mailboxId: 'mb_1', lastRecipientId: null });
+    addRecipients(1);
+    jobsToday.set('r_1', 99);
+    const provider = new UserConfiguredRecipientProvider();
+    const selected = await provider.select({ workspaceId: 'ws_1', mailboxId: 'mb_1', excludeEmail: 'x@example.com' });
+    expect(selected?.id).toBe('r_1');
+  });
+
+  it('reads the cap from WARMUP_MAX_PER_RECIPIENT_PER_DAY with a safe default', async () => {
+    const mod = await import('./recipient-provider.js');
+    const fallback = mod.DEFAULT_MAX_WARMUP_PER_RECIPIENT_PER_DAY;
+    expect(mod.maxWarmupPerRecipientPerDay({})).toBe(fallback);
+    expect(mod.maxWarmupPerRecipientPerDay({ WARMUP_MAX_PER_RECIPIENT_PER_DAY: '4' })).toBe(4);
+    expect(mod.maxWarmupPerRecipientPerDay({ WARMUP_MAX_PER_RECIPIENT_PER_DAY: '0' })).toBe(fallback);
+    expect(mod.maxWarmupPerRecipientPerDay({ WARMUP_MAX_PER_RECIPIENT_PER_DAY: 'abc' })).toBe(fallback);
+  });
 });
 
 describe('UserConfiguredRecipientProvider', () => {

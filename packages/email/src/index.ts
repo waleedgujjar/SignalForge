@@ -1,7 +1,18 @@
 export { encryptSecret, decryptSecret } from './encryption.js';
 export type { EncryptedPayload } from './encryption.js';
 
-export { createSmtpProvider } from './smtp-provider.js';
+export { createSmtpProvider, ehloNameFor } from './smtp-provider.js';
+export {
+  UNSUBSCRIBE_FOOTER_TEXT,
+  buildCampaignMessage,
+  emailDomain,
+  isPublicLinkBase,
+  linkAlignment,
+  parseTrackingHosts,
+  registrableDomain,
+  resolveLinkBase,
+} from './campaign-message.js';
+export type { BuiltCampaignMessage, LinkAlignment } from './campaign-message.js';
 export type {
   MailboxProvider,
   SmtpConfig,

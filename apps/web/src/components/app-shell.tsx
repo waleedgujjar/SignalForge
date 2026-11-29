@@ -19,20 +19,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile sidebar */}
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-[272px] p-0">
+        <SheetContent side="left" className="w-64 p-0">
           <AppSidebar />
         </SheetContent>
       </Sheet>
 
       {/* Main area */}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(37,99,235,0.06),_transparent_50%)]" />
         <AppHeader
           onToggleSidebar={() => setMobileOpen(true)}
           onOpenCommand={() => setCommandOpen(true)}
         />
         <main className="relative flex-1 overflow-auto">
-          <div className="mx-auto max-w-[1400px] p-6 lg:p-8">{children}</div>
+          <div className="mx-auto max-w-[1440px] p-6 lg:p-8">{children}</div>
         </main>
       </div>
 

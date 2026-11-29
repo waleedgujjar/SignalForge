@@ -158,19 +158,19 @@ export default function MailboxesPage() {
 
       <div className="grid gap-4 sm:grid-cols-4">
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Total accounts</div>
+          <div className="text-xs text-muted-foreground">Total accounts</div>
           <div className="mt-1 text-2xl font-semibold">{stats.total}</div>
         </Card>
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Active</div>
+          <div className="text-xs text-muted-foreground">Active</div>
           <div className="mt-1 text-2xl font-semibold">{stats.active}</div>
         </Card>
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Unverified</div>
+          <div className="text-xs text-muted-foreground">Unverified</div>
           <div className="mt-1 text-2xl font-semibold">{stats.unverified}</div>
         </Card>
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Errors</div>
+          <div className="text-xs text-muted-foreground">Errors</div>
           <div className="mt-1 text-2xl font-semibold">{stats.error}</div>
         </Card>
       </div>

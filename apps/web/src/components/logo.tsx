@@ -8,16 +8,15 @@ type LogoProps = {
 };
 
 const sizeStyles = {
-  sm: 'text-lg',
-  md: 'text-2xl',
-  lg: 'text-4xl',
+  sm: 'text-base',
+  md: 'text-lg',
+  lg: 'text-2xl',
 } as const;
 
 export function Logo({ className, href = '/', size = 'md' }: LogoProps) {
   const mark = (
-    <span className={cn('inline-flex items-baseline font-bold tracking-tight', sizeStyles[size], className)}>
-      <span className="text-primary">Signal</span>
-      <span className="text-foreground">Forge</span>
+    <span className={cn('inline-flex items-baseline font-semibold text-foreground', sizeStyles[size], className)}>
+      SignalForge
     </span>
   );
 

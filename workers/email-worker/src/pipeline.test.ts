@@ -80,6 +80,12 @@ const recordBounceMock = vi.fn(async () => ({
   shouldSuppress: false,
 }));
 const evaluateMailboxMock = vi.fn(async () => null);
+const fixture = vi.hoisted(() => ({ trackOpens: true as boolean, trackingHosts: undefined as string | undefined }));
+const smtpSendMock = vi.hoisted(() =>
+  vi.fn(async (_input: { to: string; subject: string; body: string; html?: string; listUnsubscribeUrl?: string }) => ({
+    messageId: 'smtp-1',
+  })),
+);
 const leadUpdateManyMock = vi.fn(async (_args: unknown) => ({ count: 1 }));
 
 vi.mock('@signalforge/config', () => ({
@@ -90,6 +96,8 @@ vi.mock('@signalforge/config', () => ({
     SESSION_SECRET: 'a'.repeat(48),
     ENCRYPTION_KEY: 'a'.repeat(64),
     REDIS_URL: 'redis://localhost:6379',
+    API_URL: 'https://api.websiterankerrs.tech',
+    TRACKING_HOSTS: fixture.trackingHosts,
   }),
 }));
 
@@ -107,6 +115,7 @@ vi.mock('@signalforge/database', () => ({
           endTime: '23:59',
         },
         workspace: { timezone: 'UTC' },
+        trackOpens: fixture.trackOpens,
       })),
     },
     campaignLead: {
@@ -194,15 +203,24 @@ vi.mock('@signalforge/database', () => ({
   },
 }));
 
-vi.mock('@signalforge/email', () => ({
-  decryptSecret: () => 'password',
-  createSmtpProvider: () => ({ send: async () => ({ messageId: 'smtp-1' }) }),
-  evaluateSendingPolicy: () => ({ decision: 'ALLOW_SEND', renderedSubject: 'Hi', renderedBody: 'Body' }),
-  leadToVariableContext: () => ({}),
-  buildUnsubscribeUrl: () => 'https://api.test/unsubscribe?token=test',
-  buildTrackingPixelUrl: () => 'https://api.test/tracking/open.gif?t=test',
-  resolveVerificationPolicy: () => ({}),
-}));
+vi.mock('@signalforge/email', async () => {
+  // Message composition is pure; use the real helpers so tests see the actual
+  // HTML/text, link host and pixel decisions.
+  const actual = await vi.importActual<typeof import('@signalforge/email')>('@signalforge/email');
+  return {
+    decryptSecret: () => 'password',
+    createSmtpProvider: () => ({ send: smtpSendMock }),
+    evaluateSendingPolicy: () => ({ decision: 'ALLOW_SEND', renderedSubject: 'Hi', renderedBody: 'Body' }),
+    leadToVariableContext: () => ({}),
+    buildUnsubscribeUrl: (base: string) => `${base}/unsubscribe?token=test`,
+    buildTrackingPixelUrl: (base: string) => `${base}/tracking/open.gif?t=test`,
+    resolveVerificationPolicy: () => ({}),
+    buildCampaignMessage: actual.buildCampaignMessage,
+    isPublicLinkBase: actual.isPublicLinkBase,
+    parseTrackingHosts: actual.parseTrackingHosts,
+    resolveLinkBase: actual.resolveLinkBase,
+  };
+});
 
 vi.mock('@signalforge/allocation', () => ({
   allocationService: {
@@ -356,6 +374,65 @@ describe('processEmailSendJob', () => {
     }
     expect(rescheduleForWindowMock).toHaveBeenCalled();
     expect(consumeReservationMock).not.toHaveBeenCalled();
+  });
+
+  it('adds the open-tracking image only when the campaign tracks opens', async () => {
+    const allocated = async () => ({
+      status: 'ALLOCATED' as const,
+      mailboxId: 'mb_1',
+      reservationId: 'res_1',
+      strategy: 'ROUND_ROBIN',
+      poolId: null,
+    });
+    const { processEmailSendJob } = await import('./pipeline.js');
+    const payload = {
+      sendingJobId: 'job_1',
+      workspaceId: 'ws_1',
+      campaignId: 'camp_1',
+      campaignLeadId: 'cl_1',
+      leadId: 'lead_1',
+      stepId: 'step_1',
+    };
+
+    fixture.trackOpens = true;
+    allocateAccountMock.mockImplementationOnce(allocated);
+    await processEmailSendJob(payload);
+    expect(smtpSendMock.mock.calls.at(-1)?.[0].html).toContain('open.gif');
+
+    fixture.trackOpens = false;
+    allocateAccountMock.mockImplementationOnce(allocated);
+    await processEmailSendJob(payload);
+    const sent = smtpSendMock.mock.calls.at(-1)?.[0];
+    expect(sent?.html).not.toContain('<img');
+    // The visible opt-out and the List-Unsubscribe header remain.
+    expect(sent?.body).toContain('/unsubscribe?token=test');
+    expect(sent?.listUnsubscribeUrl).toBe('https://api.websiterankerrs.tech/unsubscribe?token=test');
+    fixture.trackOpens = true;
+  });
+
+  it('puts links on the branded host configured for the sending domain', async () => {
+    fixture.trackingHosts = 'b.com=https://link.b.com';
+    allocateAccountMock.mockImplementationOnce(async () => ({
+      status: 'ALLOCATED',
+      mailboxId: 'mb_1',
+      reservationId: 'res_1',
+      strategy: 'ROUND_ROBIN',
+      poolId: null,
+    }));
+    const { processEmailSendJob } = await import('./pipeline.js');
+    await processEmailSendJob({
+      sendingJobId: 'job_1',
+      workspaceId: 'ws_1',
+      campaignId: 'camp_1',
+      campaignLeadId: 'cl_1',
+      leadId: 'lead_1',
+      stepId: 'step_1',
+    });
+    const sent = smtpSendMock.mock.calls.at(-1)?.[0];
+    // The fixture mailbox is a@b.com.
+    expect(sent?.listUnsubscribeUrl).toBe('https://link.b.com/unsubscribe?token=test');
+    expect(sent?.html).not.toContain('api.websiterankerrs.tech');
+    fixture.trackingHosts = undefined;
   });
 
   it('consumes reservation on successful send', async () => {

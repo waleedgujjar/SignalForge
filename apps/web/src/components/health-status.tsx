@@ -21,13 +21,13 @@ export function HealthStatus() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Platform Status</CardTitle>
-        <CardDescription>Live health check from the SignalForge API.</CardDescription>
+        <CardTitle>Platform status</CardTitle>
+        <CardDescription>Live health check from the SignalForge API</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {isLoading ? <p className="text-sm text-muted-foreground">Checking API health...</p> : null}
+        {isLoading ? <p className="text-sm text-muted-foreground">Checking API health</p> : null}
         {isError ? (
-          <p className="text-sm text-destructive">Unable to reach the API. Ensure services are running.</p>
+          <p className="text-sm text-destructive">The API is not reachable right now</p>
         ) : null}
         {data ? (
           <div className="space-y-2 text-sm">
@@ -43,7 +43,7 @@ export function HealthStatus() {
           </div>
         ) : null}
         <Button variant="outline" onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? 'Refreshing...' : 'Refresh status'}
+          {isFetching ? 'Refreshing' : 'Refresh status'}
         </Button>
       </CardContent>
     </Card>

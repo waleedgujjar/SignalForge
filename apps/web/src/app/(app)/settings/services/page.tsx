@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2, Plus, Trash2, Pencil, Sparkles } from 'lucide-react';
+import { Loader2, Plus, Trash2, Pencil, ListPlus } from 'lucide-react';
 
 import {
   fetchServiceCatalog, createService, updateService, deleteService, seedServiceCatalog,
@@ -111,7 +111,7 @@ export default function ServiceCatalogPage() {
         <div className="flex gap-2">
           {(!services || services.length === 0) && (
             <Button variant="outline" size="sm" onClick={() => seedMutation.mutate()} disabled={seedMutation.isPending}>
-              <Sparkles className="mr-1 h-4 w-4" /> Seed Defaults
+              <ListPlus className="mr-1 h-4 w-4" /> Seed Defaults
             </Button>
           )}
           <Button size="sm" onClick={openAdd}>
@@ -157,7 +157,7 @@ export default function ServiceCatalogPage() {
           <CardContent className="py-12 text-center">
             <p className="text-sm text-muted-foreground mb-3">No services defined yet.</p>
             <Button variant="outline" onClick={() => seedMutation.mutate()} disabled={seedMutation.isPending}>
-              <Sparkles className="mr-1 h-4 w-4" /> Add Default Services
+              <ListPlus className="mr-1 h-4 w-4" /> Add Default Services
             </Button>
           </CardContent>
         </Card>
@@ -175,7 +175,7 @@ export default function ServiceCatalogPage() {
             </div>
             <div className="space-y-2">
               <Label>Description</Label>
-              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this service covers..." />
+              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What this service covers" />
             </div>
             <div className="space-y-2">
               <Label>Matching Signals (comma-separated)</Label>

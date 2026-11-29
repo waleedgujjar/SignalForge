@@ -55,7 +55,10 @@ export function buildRecommendations(input: RecommendationInput): string[] {
 }
 
 export function buildDomainRecommendations(
-  domain: Pick<DomainAuthResult, 'domain' | 'spfStatus' | 'dkimStatus' | 'dmarcStatus' | 'mxStatus'>,
+  domain: Pick<DomainAuthResult, 'domain' | 'spfStatus' | 'dkimStatus' | 'dmarcStatus' | 'mxStatus'> & {
+    /// Stored DomainHealthCheck.rawResults (DMARC reporting + blocklists).
+    rawResults?: unknown;
+  },
 ): string[] {
   const recommendations: string[] = [];
   const needsAttention = (status: DnsCheckStatus) => status === 'FAIL' || status === 'INVALID';
@@ -82,6 +85,23 @@ export function buildDomainRecommendations(
   }
   if (needsAttention(domain.mxStatus)) {
     recommendations.push(`No MX records resolved for ${domain.domain}; confirm the domain can receive mail.`);
+  }
+
+  const raw = domain.rawResults as
+    | { dmarc?: { record?: string | null; rua?: string[] }; blocklists?: Array<{ list?: string; status?: string }> }
+    | null
+    | undefined;
+  const listed = (raw?.blocklists ?? []).filter((b) => b.status === 'LISTED').map((b) => b.list);
+  if (listed.length > 0) {
+    recommendations.unshift(
+      `${domain.domain} is listed on ${listed.join(', ')}. Pause sending from it, fix the cause, then request delisting.`,
+    );
+  }
+  if (domain.dmarcStatus === 'PASS' && raw?.dmarc && (raw.dmarc.rua ?? []).length === 0) {
+    recommendations.push(
+      `DMARC for ${domain.domain} has no rua= reporting address, so no authentication reports are being collected. ` +
+        `Add rua=mailto:<a mailbox you read> to the _dmarc record (keep the current policy until reports confirm all legitimate mail passes).`,
+    );
   }
 
   return recommendations;

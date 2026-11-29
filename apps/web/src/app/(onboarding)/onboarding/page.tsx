@@ -77,19 +77,14 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="sf-dark relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background p-6">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-0 h-[600px] w-[900px] -translate-x-1/2 -translate-y-1/3 rounded-full bg-[radial-gradient(ellipse,_rgba(37,99,235,0.1),_transparent_60%)] blur-2xl" />
-      </div>
-
-      <div className="relative z-10 flex flex-col items-center">
-        <Logo className="mb-10" href={null} size="lg" />
-        <Card className="w-full max-w-lg border-border/50 bg-card/80 shadow-2xl shadow-black/40 backdrop-blur-xl">
-          <CardHeader className="space-y-2 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Welcome</p>
-            <CardTitle className="text-2xl font-semibold tracking-tight">Set up your workspace</CardTitle>
-            <CardDescription className="text-muted-foreground/80">
-              Tell us about your team so we can personalize SignalForge.
+    <div className="sf-dark flex min-h-screen flex-col items-center justify-center bg-background p-6">
+      <div className="flex w-full flex-col items-center">
+        <Logo className="mb-8" href={null} size="lg" />
+        <Card className="w-full max-w-lg shadow-none">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-2xl font-medium">Set up your workspace</CardTitle>
+            <CardDescription>
+              Name your workspace and team so campaigns, mailboxes and leads are organized from the start.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -100,7 +95,7 @@ export default function OnboardingPage() {
                   name="workspaceName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="text-xs font-medium text-muted-foreground">
                         Workspace name
                       </FormLabel>
                       <FormControl>
@@ -119,7 +114,7 @@ export default function OnboardingPage() {
                   name="primaryUseCase"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <FormLabel className="text-xs font-medium text-muted-foreground">
                         Primary use case (optional)
                       </FormLabel>
                       <FormControl>
@@ -150,7 +145,7 @@ export default function OnboardingPage() {
                 )}
                 <Button
                   type="submit"
-                  className="group h-11 w-full gap-2 text-sm font-medium shadow-lg shadow-primary/20"
+                  className="group h-11 w-full gap-2 text-sm font-medium"
                   disabled={form.formState.isSubmitting}
                 >
                   {form.formState.isSubmitting ? (
