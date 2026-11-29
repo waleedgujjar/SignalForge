@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, Globe2, Loader2, Sparkles } from 'lucide-react';
+import { ArrowLeft, Globe2, Loader2, ScanSearch } from 'lucide-react';
 
 import { analyzeWebsiteUrl } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -60,7 +60,7 @@ export default function WebsiteIntelligenceStudioPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Analyze Website</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Analyze Website</h1>
           <p className="text-sm text-muted-foreground">
             Crawl and score any website for technical, SEO, and opportunity insights.
           </p>
@@ -70,7 +70,7 @@ export default function WebsiteIntelligenceStudioPage() {
       <Card className="border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Sparkles className="h-4 w-4" />
+            <ScanSearch className="h-4 w-4" />
             Website Analysis Studio
           </CardTitle>
           <CardDescription>

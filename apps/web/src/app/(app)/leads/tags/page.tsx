@@ -97,7 +97,7 @@ export default function TagsPage() {
                   <button
                     key={c}
                     type="button"
-                    className="h-8 w-8 rounded-full border-2 transition-all"
+                    className="h-8 w-8 rounded-full border-2 transition-colors"
                     style={{
                       backgroundColor: c,
                       borderColor: color === c ? '#000' : 'transparent',

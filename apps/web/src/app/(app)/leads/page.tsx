@@ -150,7 +150,7 @@ export default function LeadsPage() {
   const categoryOptions = useMemo(() => (categories?.data ?? []).map((c) => c.category), [categories]);
 
   const createMutation = useMutation({
-    mutationFn: createLead,
+    mutationFn: (data: Record<string, unknown>) => createLead(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['leads'] });
       setShowForm(false);
@@ -311,7 +311,7 @@ export default function LeadsPage() {
           <Input
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search leads..."
+            placeholder="Search leads"
             className="pl-9"
           />
         </div>
@@ -523,7 +523,7 @@ export default function LeadsPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="linkedinUrl">LinkedIn</Label>
-                <Input id="linkedinUrl" name="linkedinUrl" placeholder="linkedin.com/in/..." />
+                <Input id="linkedinUrl" name="linkedinUrl" placeholder="linkedin.com/in/" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="countryCode">Country code</Label>

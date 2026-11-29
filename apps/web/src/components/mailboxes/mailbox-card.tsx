@@ -115,7 +115,7 @@ export function MailboxCard({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Daily Usage</div>
+          <div className="text-xs text-muted-foreground">Daily Usage</div>
           <div className="mt-1 flex items-center gap-3">
             <Progress value={usagePercent} className="h-2 w-32" />
             <span className="text-xs text-muted-foreground">
@@ -124,7 +124,7 @@ export function MailboxCard({
           </div>
         </div>
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Last Tested</div>
+          <div className="text-xs text-muted-foreground">Last Tested</div>
           <div className="mt-1 text-xs text-muted-foreground">
             {mailbox.lastTestedAt
               ? new Date(mailbox.lastTestedAt).toLocaleString()
@@ -132,7 +132,7 @@ export function MailboxCard({
           </div>
         </div>
         <div>
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Campaigns</div>
+          <div className="text-xs text-muted-foreground">Campaigns</div>
           <div className="mt-1 text-xs text-muted-foreground">
             {assignedCampaigns.length === 0
               ? 'Not assigned'

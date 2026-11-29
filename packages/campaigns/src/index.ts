@@ -36,3 +36,11 @@ export {
   validateDelayAmount,
   type FollowUpSeedStep,
 } from './follow-up-policy.js';
+export {
+  linkAlignmentChecks,
+  openTrackingCheck,
+  placementEvidenceCheck,
+  recentContactCheck,
+  type LinkHostEnv,
+  type PlacementTestSnapshot,
+} from './deliverability-checks.js';

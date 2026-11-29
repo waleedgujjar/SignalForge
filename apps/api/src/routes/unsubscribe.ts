@@ -16,6 +16,9 @@ async function unsubscribe(token: string | undefined): Promise<{ ok: true } | { 
   if (!token) return { ok: false, error: 'Missing token' };
   const payload = verifyUnsubscribeToken(token);
   if (!payload) return { ok: false, error: 'Invalid or expired unsubscribe link' };
+  // Inbox placement tests go to the workspace's own seed inboxes; their
+  // unsubscribe link exists only so the test message matches a real send.
+  if (payload.campaignId === 'placement-test') return { ok: true };
 
   const lead = await prisma.lead.findUnique({ where: { id: payload.leadId } });
   if (!lead) return { ok: false, error: 'Invalid unsubscribe link' };

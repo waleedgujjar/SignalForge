@@ -41,6 +41,8 @@ export {
 export {
   UserConfiguredRecipientProvider,
   defaultRecipientProvider,
+  DEFAULT_MAX_WARMUP_PER_RECIPIENT_PER_DAY,
+  maxWarmupPerRecipientPerDay,
   type WarmupRecipientProvider,
   type SelectedWarmupRecipient,
 } from './recipient-provider.js';
@@ -78,3 +80,11 @@ export {
 } from './scheduler.js';
 
 export { logWarmupEvent, type WarmupLogFields } from './activity.js';
+
+export {
+  getDomainAuthHold,
+  getReputationHold,
+  getRecipientPoolHold,
+  getPlacementHold,
+  type WarmupHold,
+} from './warmup-gate.js';

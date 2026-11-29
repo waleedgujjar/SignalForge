@@ -271,17 +271,21 @@ export class DeliverabilityAlertService {
 
   async evaluateDomain(input: {
     workspaceId: string;
-    domain: Pick<DomainAuthResult, 'domain' | 'spfStatus' | 'dkimStatus' | 'dmarcStatus' | 'mxStatus'>;
+    domain: Pick<DomainAuthResult, 'domain' | 'spfStatus' | 'dkimStatus' | 'dmarcStatus' | 'mxStatus'> & {
+      /// Stored DomainHealthCheck.rawResults; carries blocklist results.
+      rawResults?: unknown;
+    };
     recommendation?: string | null;
     occurredAt?: Date;
   }): Promise<number> {
     const { domain } = input;
+    const blocklistRaised = await this.evaluateDomainBlocklists(input);
     const failing = (['spfStatus', 'dkimStatus', 'dmarcStatus', 'mxStatus'] as const).filter(
       (key) => domain[key] === 'FAIL' || domain[key] === 'INVALID',
     );
     if (failing.length === 0) {
       await this.resolveOpenForEntity(input.workspaceId, 'DOMAIN', domain.domain, ['DOMAIN_AUTH_ISSUE']);
-      return 0;
+      return blocklistRaised;
     }
 
     const labels = failing.map((key) => key.replace('Status', '').toUpperCase()).join(', ');
@@ -296,6 +300,39 @@ export class DeliverabilityAlertService {
       message: `Authentication checks for ${domain.domain} reported issues with: ${labels}.`,
       recommendation: input.recommendation ?? 'Review the DNS records for this sending domain.',
       metadata: { failing: labels },
+      occurredAt: input.occurredAt,
+    });
+    return (result.created ? 1 : 0) + blocklistRaised;
+  }
+
+  /// Raises a CRITICAL alert while the domain is on a public blocklist, and
+  /// resolves it once a later check comes back without a listing. UNKNOWN
+  /// answers (refused queries) never raise.
+  private async evaluateDomainBlocklists(input: {
+    workspaceId: string;
+    domain: { domain: string; rawResults?: unknown };
+    occurredAt?: Date;
+  }): Promise<number> {
+    const raw = input.domain.rawResults as { blocklists?: Array<{ list?: string; status?: string; code?: string | null }> } | null | undefined;
+    if (!raw || !Array.isArray(raw.blocklists)) return 0;
+    const listed = raw.blocklists.filter((b) => b.status === 'LISTED' && b.list);
+    if (listed.length === 0) {
+      await this.resolveOpenForEntity(input.workspaceId, 'DOMAIN', input.domain.domain, ['DOMAIN_BLOCKLISTED']);
+      return 0;
+    }
+    const names = listed.map((b) => `${b.list} (${b.code ?? 'listed'})`).join(', ');
+    const result = await this.raise({
+      workspaceId: input.workspaceId,
+      severity: 'CRITICAL',
+      alertType: 'DOMAIN_BLOCKLISTED',
+      entityType: 'DOMAIN',
+      entityId: input.domain.domain,
+      entityLabel: input.domain.domain,
+      title: 'Sending domain is on a blocklist',
+      message: `${input.domain.domain} is listed on: ${names}. Mail and links on this domain will be filtered.`,
+      recommendation:
+        'Pause campaigns from this domain, find and stop the cause of the listing, then request delisting from the list operator.',
+      metadata: { lists: names },
       occurredAt: input.occurredAt,
     });
     return result.created ? 1 : 0;

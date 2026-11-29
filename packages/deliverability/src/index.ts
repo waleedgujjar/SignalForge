@@ -111,3 +111,26 @@ export {
   type DeliverabilitySchedulerTickResult,
   type DomainHealthCheckPayload,
 } from './scheduler.js';
+export {
+  PlacementTestService,
+  placementTestService,
+  classifySeedProvider,
+  normalizeSeedList,
+  summarizeResults,
+  MAX_PLACEMENT_SEEDS,
+  PLACEMENT_FOLDERS,
+  type PlacementFolderValue,
+  type PlacementSender,
+  type PlacementSummaryCounts,
+  type SeedProvider,
+  type CreatePlacementTestInput,
+} from './placement-service.js';
+export {
+  parseDmarcReporting,
+  checkDomainBlocklists,
+  interpretBlocklistAnswer,
+  DOMAIN_BLOCKLISTS,
+  type DmarcReporting,
+  type BlocklistResult,
+  type BlocklistStatus,
+} from './reputation-checker.js';

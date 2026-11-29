@@ -107,7 +107,8 @@ export default function CampaignLeadsPage() {
   });
 
   const quickAddMutation = useMutation({
-    mutationFn: (email: string) => createLead({ email }),
+    // An email that is already a lead is reused, so it can still be enrolled.
+    mutationFn: (email: string) => createLead({ email }, { returnExisting: true }),
     onSuccess: (lead) => {
       setQuickEmail('');
       queryClient.invalidateQueries({ queryKey: ['leads'] });
@@ -228,7 +229,7 @@ export default function CampaignLeadsPage() {
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search leads by email or company..."
+                  placeholder="Search leads by email or company"
                   className="min-w-[200px] flex-1"
                 />
                 <select

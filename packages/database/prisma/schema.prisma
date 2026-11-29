@@ -40,64 +40,65 @@ model Workspace {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  members            WorkspaceMember[]
-  activeSessions     Session[]                    @relation("ActiveWorkspace")
-  mailboxes          Mailbox[]
-  leads              Lead[]
-  campaigns          Campaign[]
-  suppressions       Suppression[]
-  customFields       CustomField[]
-  sendingPolicies    SendingPolicy[]
-  verificationPolicy WorkspaceVerificationPolicy?
-  tags               Tag[]
-  leadLists          LeadList[]
-  integrations       IntegrationAccount[]
-  leadImports        LeadImport[]
-  stagingDatasets    StagingDataset[]
-  stagedLeads        StagedLead[]
-  websiteAnalyses    WebsiteAnalysis[]
-  icpProfile         ICPProfile?
-  leadEnrichments    LeadEnrichment[]
-  serviceCatalog     ServiceCatalogEntry[]
-  smtpPools          SmtpPool[]
-  reservations       MailboxCapacityReservation[]
-  allocationHistory  MailboxAllocationHistory[]
-  warmupConfigs      EmailWarmupConfig[]
-  warmupRecipients   WarmupRecipient[]
-  warmupJobs         WarmupJob[]
-  warmupHistory      WarmupDailyHistory[]
-  warmupReservations WarmupCapacityReservation[]
-  conversations      Conversation[]
-  conversationNotes  ConversationNote[]
-  conversationActivities ConversationActivity[]
-  inboxSyncJobs      InboxSyncJob[]
-  deliveryEvents         EmailDeliveryEvent[]
-  recipientBounceStates  RecipientBounceState[]
-  mailboxHealthSnapshots MailboxHealthSnapshot[]
-  campaignHealthSnapshots CampaignHealthSnapshot[]
-  domainHealthChecks     DomainHealthCheck[]
-  deliverabilityAlerts   DeliverabilityAlert[]
-  deliverabilityPolicy   WorkspaceDeliverabilityPolicy?
-  leadOutcomeEvents      LeadOutcomeEvent[]
-  analyticsSnapshots     WorkspaceAnalyticsSnapshot[]
-  workflows              Workflow[]
-  workflowEvents         WorkflowEvent[]
-  workflowActivities     WorkflowActivity[]
-  notifications          Notification[]
-  discoveryJobs          LeadDiscoveryJob[]
-  discoveredLeads        DiscoveredLead[]
-  leadSourceRecords      LeadSourceRecord[]
-  discoveryActivities    LeadDiscoveryActivity[]
-  leadSourceConfigs      LeadSourceConfig[]
-  emailVerificationJobs  EmailVerificationJob[]
+  members                  WorkspaceMember[]
+  activeSessions           Session[]                      @relation("ActiveWorkspace")
+  mailboxes                Mailbox[]
+  leads                    Lead[]
+  campaigns                Campaign[]
+  suppressions             Suppression[]
+  customFields             CustomField[]
+  sendingPolicies          SendingPolicy[]
+  verificationPolicy       WorkspaceVerificationPolicy?
+  tags                     Tag[]
+  leadLists                LeadList[]
+  integrations             IntegrationAccount[]
+  leadImports              LeadImport[]
+  stagingDatasets          StagingDataset[]
+  stagedLeads              StagedLead[]
+  websiteAnalyses          WebsiteAnalysis[]
+  icpProfile               ICPProfile?
+  leadEnrichments          LeadEnrichment[]
+  serviceCatalog           ServiceCatalogEntry[]
+  smtpPools                SmtpPool[]
+  reservations             MailboxCapacityReservation[]
+  allocationHistory        MailboxAllocationHistory[]
+  warmupConfigs            EmailWarmupConfig[]
+  warmupRecipients         WarmupRecipient[]
+  warmupJobs               WarmupJob[]
+  warmupHistory            WarmupDailyHistory[]
+  warmupReservations       WarmupCapacityReservation[]
+  conversations            Conversation[]
+  conversationNotes        ConversationNote[]
+  conversationActivities   ConversationActivity[]
+  inboxSyncJobs            InboxSyncJob[]
+  deliveryEvents           EmailDeliveryEvent[]
+  recipientBounceStates    RecipientBounceState[]
+  mailboxHealthSnapshots   MailboxHealthSnapshot[]
+  campaignHealthSnapshots  CampaignHealthSnapshot[]
+  domainHealthChecks       DomainHealthCheck[]
+  deliverabilityAlerts     DeliverabilityAlert[]
+  placementTests           InboxPlacementTest[]
+  deliverabilityPolicy     WorkspaceDeliverabilityPolicy?
+  leadOutcomeEvents        LeadOutcomeEvent[]
+  analyticsSnapshots       WorkspaceAnalyticsSnapshot[]
+  workflows                Workflow[]
+  workflowEvents           WorkflowEvent[]
+  workflowActivities       WorkflowActivity[]
+  notifications            Notification[]
+  discoveryJobs            LeadDiscoveryJob[]
+  discoveredLeads          DiscoveredLead[]
+  leadSourceRecords        LeadSourceRecord[]
+  discoveryActivities      LeadDiscoveryActivity[]
+  leadSourceConfigs        LeadSourceConfig[]
+  emailVerificationJobs    EmailVerificationJob[]
   emailVerificationHistory EmailVerificationHistory[]
-  domainVerificationCache DomainVerificationCache[]
-  scrapeGraphJobs        ScrapeGraphJob[]
-  scrapeGraphScripts     ScrapeGraphScript[]
-  aiUsageRecords         AiUsageRecord[]
-  leadResearch           LeadResearch[]
-  leadResearchActivities LeadResearchActivity[]
-  researchProviderConfigs ResearchProviderConfig[]
+  domainVerificationCache  DomainVerificationCache[]
+  scrapeGraphJobs          ScrapeGraphJob[]
+  scrapeGraphScripts       ScrapeGraphScript[]
+  aiUsageRecords           AiUsageRecord[]
+  leadResearch             LeadResearch[]
+  leadResearchActivities   LeadResearchActivity[]
+  researchProviderConfigs  ResearchProviderConfig[]
 }
 
 model WorkspaceMember {
@@ -170,9 +171,9 @@ enum MemberRole {
 // ─── Mailboxes ────────────────────────────────────────────────────────────────
 
 model Mailbox {
-  id                   String          @id @default(cuid())
+  id                   String            @id @default(cuid())
   workspaceId          String
-  provider             MailboxProvider @default(SMTP)
+  provider             MailboxProvider   @default(SMTP)
   name                 String?
   emailAddress         String
   fromName             String
@@ -180,50 +181,51 @@ model Mailbox {
   smtpHost             String?
   smtpPort             Int?
   smtpUsername         String?
-  encryptionType       SmtpEncryption  @default(TLS)
-  status               MailboxStatus   @default(UNVERIFIED)
-  dailySendingLimit    Int             @default(100)
-  currentDailyUsage    Int             @default(0)
-  usageResetAt         DateTime        @default(now())
+  encryptionType       SmtpEncryption    @default(TLS)
+  status               MailboxStatus     @default(UNVERIFIED)
+  dailySendingLimit    Int               @default(100)
+  currentDailyUsage    Int               @default(0)
+  usageResetAt         DateTime          @default(now())
   timezone             String?
-  healthStatus         HealthStatus    @default(UNKNOWN)
-  warmupStatus         WarmupStatus    @default(NOT_STARTED)
+  healthStatus         HealthStatus      @default(UNKNOWN)
+  warmupStatus         WarmupStatus      @default(NOT_STARTED)
   lastTestedAt         DateTime?
   verifiedAt           DateTime?
   lastSuccessfulSendAt DateTime?
   lastErrorAt          DateTime?
   lastErrorMessage     String?
-  inboundEnabled       Boolean         @default(false)
+  inboundEnabled       Boolean           @default(false)
   inboundStatus        InboundSyncStatus @default(DISABLED)
   lastInboundSyncAt    DateTime?
   lastInboundError     String?
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime        @updatedAt
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 
-  workspace          Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  credential         MailboxCredential?
-  health             MailboxHealth?
-  campaigns          CampaignMailbox[]
-  emailMessages      EmailMessage[]
-  connectionTests    MailboxConnectionTest[]
-  activities         MailboxActivity[]
-  dailyUsage         MailboxDailyUsage[]
-  sendingJobs        SendingJob[]
-  poolMemberships    SmtpPoolAccount[]
-  singleCampaigns    Campaign[]                   @relation("CampaignSingleMailbox")
-  reservations       MailboxCapacityReservation[]
-  allocationHistory  MailboxAllocationHistory[]
-  warmupConfig       EmailWarmupConfig?
-  warmupJobs         WarmupJob[]
-  warmupHistory      WarmupDailyHistory[]
-  warmupReservations WarmupCapacityReservation[]
-  inboundConfig      MailboxInboundConfig?
-  syncState          MailboxSyncState?
-  conversations      Conversation[]
+  workspace            Workspace                    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  credential           MailboxCredential?
+  health               MailboxHealth?
+  campaigns            CampaignMailbox[]
+  emailMessages        EmailMessage[]
+  connectionTests      MailboxConnectionTest[]
+  activities           MailboxActivity[]
+  dailyUsage           MailboxDailyUsage[]
+  sendingJobs          SendingJob[]
+  poolMemberships      SmtpPoolAccount[]
+  singleCampaigns      Campaign[]                   @relation("CampaignSingleMailbox")
+  reservations         MailboxCapacityReservation[]
+  allocationHistory    MailboxAllocationHistory[]
+  warmupConfig         EmailWarmupConfig?
+  warmupJobs           WarmupJob[]
+  placementTests       InboxPlacementTest[]
+  warmupHistory        WarmupDailyHistory[]
+  warmupReservations   WarmupCapacityReservation[]
+  inboundConfig        MailboxInboundConfig?
+  syncState            MailboxSyncState?
+  conversations        Conversation[]
   conversationMessages ConversationMessage[]
-  inboxSyncJobs      InboxSyncJob[]
-  deliveryEvents     EmailDeliveryEvent[]
-  healthSnapshots    MailboxHealthSnapshot[]
+  inboxSyncJobs        InboxSyncJob[]
+  deliveryEvents       EmailDeliveryEvent[]
+  healthSnapshots      MailboxHealthSnapshot[]
 
   @@unique([workspaceId, emailAddress])
   @@index([workspaceId, status])
@@ -421,23 +423,23 @@ model Lead {
   createdAt     DateTime   @default(now())
   updatedAt     DateTime   @updatedAt
 
-  workspace       Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  verification    LeadVerification?
-  campaignLeads   CampaignLead[]
-  tags            LeadTag[]
-  listMembers     LeadListMember[]
-  notes           LeadNote[]
-  websiteAnalyses WebsiteAnalysis[]
-  scrapeGraphJobs ScrapeGraphJob[]
-  enrichment      LeadEnrichment?
-  sendingJobs     SendingJob[]
-  conversations   Conversation[]
-  outcomeEvents       LeadOutcomeEvent[]
-  workflowExecutions  WorkflowExecution[]
-  sourceRecords       LeadSourceRecord[]
-  discoveredFrom      DiscoveredLead[]
-  research            LeadResearch[]
-  researchActivities  LeadResearchActivity[]
+  workspace          Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  verification       LeadVerification?
+  campaignLeads      CampaignLead[]
+  tags               LeadTag[]
+  listMembers        LeadListMember[]
+  notes              LeadNote[]
+  websiteAnalyses    WebsiteAnalysis[]
+  scrapeGraphJobs    ScrapeGraphJob[]
+  enrichment         LeadEnrichment?
+  sendingJobs        SendingJob[]
+  conversations      Conversation[]
+  outcomeEvents      LeadOutcomeEvent[]
+  workflowExecutions WorkflowExecution[]
+  sourceRecords      LeadSourceRecord[]
+  discoveredFrom     DiscoveredLead[]
+  research           LeadResearch[]
+  researchActivities LeadResearchActivity[]
 
   @@unique([workspaceId, email])
   @@index([workspaceId, status])
@@ -616,16 +618,16 @@ model EmailVerificationHistory {
 }
 
 model DomainVerificationCache {
-  id          String   @id @default(cuid())
-  workspaceId String
-  domain      String
-  mxRecords   Json?
-  mxFound     Boolean?
-  isCatchAll  Boolean?
+  id           String   @id @default(cuid())
+  workspaceId  String
+  domain       String
+  mxRecords    Json?
+  mxFound      Boolean?
+  isCatchAll   Boolean?
   isDisposable Boolean?
-  expiresAt   DateTime
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
@@ -886,7 +888,7 @@ model StagedLead {
   websiteDomain      String?
   normalizedUsername String?
 
-  status      StagedLeadStatus @default(UNIQUE)
+  status        StagedLeadStatus @default(UNIQUE)
   duplicateOfId String?
   dedupReason   String?
 
@@ -963,6 +965,10 @@ model Campaign {
   replyHandlingPolicy       Json                      @default("{\"pauseOnReply\":false,\"stopOnReply\":true,\"autoArchiveOoo\":false,\"detectUnsubscribe\":true}")
   followUpsEnabled          Boolean                   @default(false)
   maxFollowUps              Int                       @default(5)
+  /// Adds a 1x1 open-tracking image to the HTML part. Hidden tracking images
+  /// are a negative filter signal for young domains, so this can be switched
+  /// off per campaign (and is off for inbox placement tests by default).
+  trackOpens                Boolean                   @default(true)
   pausedAt                  DateTime?
   launchedAt                DateTime?
   scheduledAt               DateTime?
@@ -986,6 +992,7 @@ model Campaign {
   deliveryEvents    EmailDeliveryEvent[]
   healthSnapshots   CampaignHealthSnapshot[]
   outcomeEvents     LeadOutcomeEvent[]
+  placementTests    InboxPlacementTest[]
 
   @@index([workspaceId, status, createdAt])
   @@index([smtpPoolId])
@@ -1036,20 +1043,20 @@ model CampaignActivity {
 }
 
 model CampaignLead {
-  id               String                  @id @default(cuid())
-  campaignId       String
-  leadId           String
-  currentStepOrder Int                     @default(0)
-  status           CampaignLeadStatus      @default(PENDING)
-  stopReason       CampaignLeadStopReason?
-  stoppedAt        DateTime?
-  enrolledAt       DateTime                @default(now())
-  completedAt      DateTime?
-  pausedAt         DateTime?
-  repliedAt        DateTime?
-  lastReplyAt      DateTime?
-  subjectOverride  String?
-  bodyOverride     String?
+  id                       String                  @id @default(cuid())
+  campaignId               String
+  leadId                   String
+  currentStepOrder         Int                     @default(0)
+  status                   CampaignLeadStatus      @default(PENDING)
+  stopReason               CampaignLeadStopReason?
+  stoppedAt                DateTime?
+  enrolledAt               DateTime                @default(now())
+  completedAt              DateTime?
+  pausedAt                 DateTime?
+  repliedAt                DateTime?
+  lastReplyAt              DateTime?
+  subjectOverride          String?
+  bodyOverride             String?
   /// Set when a user reviewed a risky/unknown/catch-all/role verification
   /// result and approved sending to this lead anyway. Never waives invalid,
   /// disposable or unverified.
@@ -1187,43 +1194,43 @@ enum RotationStrategy {
 // ─── Email Messages ───────────────────────────────────────────────────────────
 
 model EmailMessage {
-  id                String             @id @default(cuid())
-  workspaceId       String
-  campaignId        String?
-  campaignLeadId    String?
-  leadId            String?
-  mailboxId         String?
-  jobId             String?
-  templateSubject   String?
-  templateBody      String?
-  renderedSubject   String?
-  renderedBody      String?
-  status            EmailMessageStatus @default(QUEUED)
-  blockReason       String?
-  sentAt            DateTime?
-  deliveredAt       DateTime?
-  bounceType        BounceType?
-  smtpStatusCode    String?
+  id                 String             @id @default(cuid())
+  workspaceId        String
+  campaignId         String?
+  campaignLeadId     String?
+  leadId             String?
+  mailboxId          String?
+  jobId              String?
+  templateSubject    String?
+  templateBody       String?
+  renderedSubject    String?
+  renderedBody       String?
+  status             EmailMessageStatus @default(QUEUED)
+  blockReason        String?
+  sentAt             DateTime?
+  deliveredAt        DateTime?
+  bounceType         BounceType?
+  smtpStatusCode     String?
   enhancedStatusCode String?
-  providerResponse  String?
-  providerMessageId String?
-  internetMessageId String?
-  inReplyTo         String?
-  references        Json?
-  createdAt         DateTime           @default(now())
+  providerResponse   String?
+  providerMessageId  String?
+  internetMessageId  String?
+  inReplyTo          String?
+  references         Json?
+  createdAt          DateTime           @default(now())
 
   // Open tracking (pixel). trackingId is an opaque random id placed in the
   // tracking-pixel URL (never a DB id or email); the open summary is maintained
   // here for O(1) per-recipient reads, with individual opens in EmailDeliveryEvent.
-  trackingId        String?            @unique
-  openCount         Int                @default(0)
-  firstOpenedAt     DateTime?
-  lastOpenedAt      DateTime?
+  trackingId    String?   @unique
+  openCount     Int       @default(0)
+  firstOpenedAt DateTime?
+  lastOpenedAt  DateTime?
 
-  campaign            Campaign?             @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  mailbox             Mailbox?              @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
+  campaign             Campaign?             @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  mailbox              Mailbox?              @relation(fields: [mailboxId], references: [id], onDelete: SetNull)
   conversationMessages ConversationMessage[]
-  deliveryEvents      EmailDeliveryEvent[]
+  deliveryEvents       EmailDeliveryEvent[]
 
   @@index([workspaceId, campaignId])
   @@index([mailboxId, createdAt])
@@ -1467,18 +1474,18 @@ model EmailWarmupConfig {
 }
 
 model WarmupRecipient {
-  id               String   @id @default(cuid())
-  workspaceId      String
-  email            String
-  name             String?
-  enabled          Boolean  @default(true)
-  consentConfirmed Boolean  @default(false)
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  email              String
+  name               String?
+  enabled            Boolean   @default(true)
+  consentConfirmed   Boolean   @default(false)
   // Result of verifying the recipient address before use (VERIFIED/INVALID/
   // RISKY/UNKNOWN/…); null until first checked.
   verificationStatus String?
   verifiedAt         DateTime?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   jobs      WarmupJob[]
@@ -1677,18 +1684,18 @@ model MailboxInboundConfig {
 }
 
 model MailboxSyncState {
-  id            String            @id @default(cuid())
-  workspaceId   String
-  mailboxId     String            @unique
-  provider      String            @default("IMAP")
-  lastSyncAt    DateTime?
-  lastSuccessAt DateTime?
-  cursor        Json              @default("{}")
+  id             String            @id @default(cuid())
+  workspaceId    String
+  mailboxId      String            @unique
+  provider       String            @default("IMAP")
+  lastSyncAt     DateTime?
+  lastSuccessAt  DateTime?
+  cursor         Json              @default("{}")
   lastMessageUid Int?
-  status        InboundSyncStatus @default(DISABLED)
-  errorCategory String?
-  lastError     String?
-  updatedAt     DateTime          @updatedAt
+  status         InboundSyncStatus @default(DISABLED)
+  errorCategory  String?
+  lastError      String?
+  updatedAt      DateTime          @updatedAt
 
   mailbox Mailbox @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
 
@@ -1696,19 +1703,19 @@ model MailboxSyncState {
 }
 
 model InboxSyncJob {
-  id           String            @id @default(cuid())
-  workspaceId  String
-  mailboxId    String
-  runKey       String
-  status       InboxSyncJobStatus @default(QUEUED)
-  bullmqJobId  String?
-  startedAt    DateTime?
-  completedAt  DateTime?
-  errorMessage String?
-  messagesFetched Int            @default(0)
-  messagesProcessed Int          @default(0)
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
+  id                String             @id @default(cuid())
+  workspaceId       String
+  mailboxId         String
+  runKey            String
+  status            InboxSyncJobStatus @default(QUEUED)
+  bullmqJobId       String?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  errorMessage      String?
+  messagesFetched   Int                @default(0)
+  messagesProcessed Int                @default(0)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   mailbox   Mailbox   @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
@@ -1719,36 +1726,36 @@ model InboxSyncJob {
 }
 
 model Conversation {
-  id                      String                  @id @default(cuid())
-  workspaceId             String
-  mailboxId               String
-  leadId                  String?
-  campaignId              String?
-  campaignLeadId          String?
-  subject                 String?
-  status                  ConversationStatus      @default(OPEN)
-  matchStatus             ConversationMatchStatus @default(UNMATCHED)
-  classification          ReplyClassification?
-  classificationSource    ClassificationSource?
+  id                       String                  @id @default(cuid())
+  workspaceId              String
+  mailboxId                String
+  leadId                   String?
+  campaignId               String?
+  campaignLeadId           String?
+  subject                  String?
+  status                   ConversationStatus      @default(OPEN)
+  matchStatus              ConversationMatchStatus @default(UNMATCHED)
+  classification           ReplyClassification?
+  classificationSource     ClassificationSource?
   classificationConfidence Float?
-  classifiedAt            DateTime?
-  suggestedAction         String?
-  classificationSummary   String?
-  assignedUserId          String?
-  unreadCount             Int                     @default(0)
-  lastMessageAt           DateTime?
-  lastInboundAt           DateTime?
-  firstReplyAt            DateTime?
-  archivedAt              DateTime?
-  snoozedUntil            DateTime?
-  createdAt               DateTime                @default(now())
-  updatedAt               DateTime                @updatedAt
+  classifiedAt             DateTime?
+  suggestedAction          String?
+  classificationSummary    String?
+  assignedUserId           String?
+  unreadCount              Int                     @default(0)
+  lastMessageAt            DateTime?
+  lastInboundAt            DateTime?
+  firstReplyAt             DateTime?
+  archivedAt               DateTime?
+  snoozedUntil             DateTime?
+  createdAt                DateTime                @default(now())
+  updatedAt                DateTime                @updatedAt
 
-  workspace    Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  mailbox      Mailbox        @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
-  lead         Lead?          @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  campaign     Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  campaignLead CampaignLead?  @relation(fields: [campaignLeadId], references: [id], onDelete: SetNull)
+  workspace    Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  mailbox      Mailbox                @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  lead         Lead?                  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  campaign     Campaign?              @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  campaignLead CampaignLead?          @relation(fields: [campaignLeadId], references: [id], onDelete: SetNull)
   messages     ConversationMessage[]
   notes        ConversationNote[]
   activities   ConversationActivity[]
@@ -1793,8 +1800,8 @@ model ConversationMessage {
   sendingJobId        String?
   createdAt           DateTime                  @default(now())
 
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  mailbox      Mailbox      @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  conversation Conversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  mailbox      Mailbox       @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
   emailMessage EmailMessage? @relation(fields: [emailMessageId], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, providerMessageId])
@@ -1925,27 +1932,27 @@ enum ScrapeGraphJobStatus {
 }
 
 model ScrapeGraphJob {
-  id          String               @id @default(cuid())
-  workspaceId String
-  userId      String?
-  leadId      String?
-  operation   String
-  status      ScrapeGraphJobStatus @default(PENDING)
-  requestJson Json
-  resultJson  Json?
-  errorMessage String?
-  provider    String?
-  model       String?
+  id            String               @id @default(cuid())
+  workspaceId   String
+  userId        String?
+  leadId        String?
+  operation     String
+  status        ScrapeGraphJobStatus @default(PENDING)
+  requestJson   Json
+  resultJson    Json?
+  errorMessage  String?
+  provider      String?
+  model         String?
   externalJobId String?
-  retryCount  Int                  @default(0)
-  startedAt   DateTime?
-  completedAt DateTime?
-  cancelledAt DateTime?
-  createdAt   DateTime             @default(now())
-  updatedAt   DateTime             @updatedAt
+  retryCount    Int                  @default(0)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  cancelledAt   DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  lead      Lead?     @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  workspace Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  lead      Lead?               @relation(fields: [leadId], references: [id], onDelete: SetNull)
   scripts   ScrapeGraphScript[]
 
   @@index([workspaceId, status, createdAt])
@@ -2053,13 +2060,13 @@ model LeadEnrichment {
 
   companyProfile Json?
 
-  aiSummary            String?
-  painPointHypotheses  Json?
-  recommendedServices  Json?
-  personalizationHooks Json?
-  outreachAngles       Json?
-  dynamicVariables     Json?
-  aiConfidence         String?
+  aiSummary             String?
+  painPointHypotheses   Json?
+  recommendedServices   Json?
+  personalizationHooks  Json?
+  outreachAngles        Json?
+  dynamicVariables      Json?
+  aiConfidence          String?
   /// Module 17: AI opportunity assessment; every entry is {value, status: VERIFIED|INFERRED|UNKNOWN, evidence[]}.
   opportunityAssessment Json?
 
@@ -2165,6 +2172,7 @@ enum DeliverabilityAlertType {
   MAILBOX_PAUSED
   DOMAIN_AUTH_ISSUE
   SENDING_VELOCITY_ANOMALY
+  DOMAIN_BLOCKLISTED
 }
 
 enum DeliverabilityEntityType {
@@ -2211,19 +2219,19 @@ model EmailDeliveryEvent {
 /// Per-recipient bounce history. Hard bounces suppress immediately via the
 /// existing Suppression table; this tracks repeated soft failures.
 model RecipientBounceState {
-  id             String                @id @default(cuid())
-  workspaceId    String
-  email          String
-  lastBounceType BounceType?
-  bounceCount    Int                   @default(0)
-  softBounceCount Int                  @default(0)
-  hardBounceCount Int                  @default(0)
-  status         RecipientBounceStatus @default(ACTIVE)
-  lastSmtpCode   String?
-  lastResponse   String?
-  firstBounceAt  DateTime              @default(now())
-  lastBounceAt   DateTime              @default(now())
-  updatedAt      DateTime              @updatedAt
+  id              String                @id @default(cuid())
+  workspaceId     String
+  email           String
+  lastBounceType  BounceType?
+  bounceCount     Int                   @default(0)
+  softBounceCount Int                   @default(0)
+  hardBounceCount Int                   @default(0)
+  status          RecipientBounceStatus @default(ACTIVE)
+  lastSmtpCode    String?
+  lastResponse    String?
+  firstBounceAt   DateTime              @default(now())
+  lastBounceAt    DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
@@ -2232,28 +2240,28 @@ model RecipientBounceState {
 }
 
 model MailboxHealthSnapshot {
-  id                String                        @id @default(cuid())
-  workspaceId       String
-  mailboxId         String
-  snapshotDate      DateTime                      @db.Date
-  sent              Int                           @default(0)
-  delivered         Int                           @default(0)
-  bounced           Int                           @default(0)
-  hardBounces       Int                           @default(0)
-  softBounces       Int                           @default(0)
-  failed            Int                           @default(0)
-  replies           Int                           @default(0)
-  unsubscribes      Int                           @default(0)
-  complaints        Int                           @default(0)
-  bounceRate        Float                         @default(0)
-  failureRate       Float                         @default(0)
-  replyRate         Float                         @default(0)
-  unsubscribeRate   Float                         @default(0)
-  healthScore       Int                           @default(100)
-  protectionLevel   DeliverabilityProtectionLevel @default(NORMAL)
-  scoreBreakdown    Json                          @default("{}")
-  createdAt         DateTime                      @default(now())
-  updatedAt         DateTime                      @updatedAt
+  id              String                        @id @default(cuid())
+  workspaceId     String
+  mailboxId       String
+  snapshotDate    DateTime                      @db.Date
+  sent            Int                           @default(0)
+  delivered       Int                           @default(0)
+  bounced         Int                           @default(0)
+  hardBounces     Int                           @default(0)
+  softBounces     Int                           @default(0)
+  failed          Int                           @default(0)
+  replies         Int                           @default(0)
+  unsubscribes    Int                           @default(0)
+  complaints      Int                           @default(0)
+  bounceRate      Float                         @default(0)
+  failureRate     Float                         @default(0)
+  replyRate       Float                         @default(0)
+  unsubscribeRate Float                         @default(0)
+  healthScore     Int                           @default(100)
+  protectionLevel DeliverabilityProtectionLevel @default(NORMAL)
+  scoreBreakdown  Json                          @default("{}")
+  createdAt       DateTime                      @default(now())
+  updatedAt       DateTime                      @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   mailbox   Mailbox   @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
@@ -2318,6 +2326,68 @@ model DomainHealthCheck {
 
   @@unique([workspaceId, domain])
   @@index([workspaceId, expiresAt])
+}
+
+// ─── Inbox placement testing ─────────────────────────────────────────────────
+// SMTP acceptance says nothing about which folder a message landed in. A
+// placement test sends one controlled message per seed inbox the workspace
+// owns, and the owner reports the folder they actually observed. Results are
+// never inferred or estimated.
+
+enum PlacementFolder {
+  UNREPORTED
+  PRIMARY
+  INBOX
+  PROMOTIONS
+  UPDATES
+  SPAM
+  NOT_RECEIVED
+  OTHER
+}
+
+enum PlacementSendStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model InboxPlacementTest {
+  id          String   @id @default(cuid())
+  workspaceId String
+  mailboxId   String
+  campaignId  String?
+  fromEmail   String
+  subject     String
+  body        String
+  trackOpens  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  workspace Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  mailbox   Mailbox                @relation(fields: [mailboxId], references: [id], onDelete: Cascade)
+  campaign  Campaign?              @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  results   InboxPlacementResult[]
+
+  @@index([workspaceId, createdAt])
+  @@index([mailboxId, createdAt])
+}
+
+model InboxPlacementResult {
+  id             String              @id @default(cuid())
+  testId         String
+  seedEmail      String
+  /// GMAIL | GOOGLE_WORKSPACE | OUTLOOK | MICROSOFT_365 | YAHOO | ICLOUD | OTHER
+  provider       String
+  sendStatus     PlacementSendStatus @default(PENDING)
+  sendError      String?
+  messageId      String?
+  sentAt         DateTime?
+  observedFolder PlacementFolder     @default(UNREPORTED)
+  reportedAt     DateTime?
+  note           String?
+
+  test InboxPlacementTest @relation(fields: [testId], references: [id], onDelete: Cascade)
+
+  @@index([testId])
 }
 
 /// Deduplicated by `dedupeKey` (type:entity:window) so a persistent issue
@@ -2539,9 +2609,9 @@ model Workflow {
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
 
-  workspace        Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  publishedVersion WorkflowVersion?   @relation("PublishedWorkflowVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
-  versions         WorkflowVersion[]  @relation("WorkflowVersions")
+  workspace        Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  publishedVersion WorkflowVersion?    @relation("PublishedWorkflowVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+  versions         WorkflowVersion[]   @relation("WorkflowVersions")
   executions       WorkflowExecution[]
   activities       WorkflowActivity[]
 
@@ -2805,49 +2875,49 @@ model DiscoveredLead {
   rawWebsite String?
 
   // Canonical values produced by the normalizer; dedup only ever compares these.
-  company          String?
+  company           String?
   normalizedCompany String?
-  firstName        String?
-  lastName         String?
-  fullName         String?
-  jobTitle         String?
-  email            String?
-  normalizedEmail  String?
-  phone            String?
-  normalizedPhone  String?
-  website          String?
-  normalizedDomain String?
-  industry         String?
-  countryCode      String?
-  country          String?
-  state            String?
-  city             String?
-  postalCode       String?
-  employeeCount    String?
+  firstName         String?
+  lastName          String?
+  fullName          String?
+  jobTitle          String?
+  email             String?
+  normalizedEmail   String?
+  phone             String?
+  normalizedPhone   String?
+  website           String?
+  normalizedDomain  String?
+  industry          String?
+  countryCode       String?
+  country           String?
+  state             String?
+  city              String?
+  postalCode        String?
+  employeeCount     String?
 
   // Provenance for this particular record.
-  source      DiscoverySourceType
-  sourceId    String?
-  sourceUrl   String?
-  discoveredAt DateTime           @default(now())
+  source       DiscoverySourceType
+  sourceId     String?
+  sourceUrl    String?
+  discoveredAt DateTime            @default(now())
 
   emailSource     EmailDiscoverySource?
   emailConfidence Int?
   emailStatus     VerificationStatus?
   emailScore      Int?
 
-  websiteScore      Int?
-  opportunityScore  Int?
-  websiteAnalysis   Json?
-  aiOpportunity     String?
-  aiResearch        Json?
+  websiteScore     Int?
+  opportunityScore Int?
+  websiteAnalysis  Json?
+  aiOpportunity    String?
+  aiResearch       Json?
 
-  icpFitScore   Int?
-  icpBreakdown  Json?
-  qualified              Boolean @default(false)
-  qualifyReason          String?
-  qualificationVersion   String?
-  qualificationSignals   Json?
+  icpFitScore          Int?
+  icpBreakdown         Json?
+  qualified            Boolean @default(false)
+  qualifyReason        String?
+  qualificationVersion String?
+  qualificationSignals Json?
 
   promotedLeadId String?
   errorMessage   String?
@@ -2859,14 +2929,14 @@ model DiscoveredLead {
   job       LeadDiscoveryJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
   lead      Lead?            @relation(fields: [promotedLeadId], references: [id], onDelete: SetNull)
 
+  // One row per source record per job makes re-running a job idempotent.
+  @@unique([jobId, source, sourceId])
   @@index([jobId, stage])
   @@index([jobId, qualified])
   @@index([workspaceId, createdAt])
   @@index([workspaceId, normalizedEmail])
   @@index([workspaceId, normalizedDomain])
   @@index([workspaceId, normalizedPhone])
-  // One row per source record per job makes re-running a job idempotent.
-  @@unique([jobId, source, sourceId])
 }
 
 /// Every source a lead has been seen in. A business found on Google, Yelp and in

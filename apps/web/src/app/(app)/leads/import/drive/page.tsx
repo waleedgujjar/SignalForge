@@ -240,7 +240,7 @@ export default function DriveImportPage() {
             return (
               <div key={label} className="flex items-center gap-2">
                 <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-medium ${
-                  i <= idx ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+ i <= idx ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
                 }`}>
                   {i < idx ? <Check className="h-3 w-3" /> : i + 1}
                 </div>
@@ -326,7 +326,7 @@ export default function DriveImportPage() {
                       <button
                         key={file.id}
                         className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm hover:bg-muted/50 transition-colors ${
-                          isSelected ? 'bg-primary/5' : ''
+ isSelected ? 'bg-primary/5' : ''
                         }`}
                         onClick={() => toggleFile(file)}
                       >
@@ -567,19 +567,19 @@ export default function DriveImportPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-4 gap-4">
               <div className="rounded-lg border border-border p-4 text-center">
-                <p className="text-2xl font-bold">{importResult.totalRows ?? 0}</p>
+                <p className="text-2xl font-semibold">{importResult.totalRows ?? 0}</p>
                 <p className="text-sm text-muted-foreground">Total Rows</p>
               </div>
               <div className="rounded-lg border border-border p-4 text-center">
-                <p className="text-2xl font-bold text-green-600">{importResult.importedCount ?? 0}</p>
+                <p className="text-2xl font-semibold text-green-600">{importResult.importedCount ?? 0}</p>
                 <p className="text-sm text-muted-foreground">Imported</p>
               </div>
               <div className="rounded-lg border border-border p-4 text-center">
-                <p className="text-2xl font-bold text-yellow-600">{importResult.skippedCount ?? 0}</p>
+                <p className="text-2xl font-semibold text-yellow-600">{importResult.skippedCount ?? 0}</p>
                 <p className="text-sm text-muted-foreground">Skipped</p>
               </div>
               <div className="rounded-lg border border-border p-4 text-center">
-                <p className="text-2xl font-bold text-red-600">{importResult.errorCount ?? 0}</p>
+                <p className="text-2xl font-semibold text-red-600">{importResult.errorCount ?? 0}</p>
                 <p className="text-sm text-muted-foreground">Errors</p>
               </div>
             </div>

@@ -118,7 +118,7 @@ export default function CampaignsPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search campaigns..."
+            placeholder="Search campaigns"
             className="pl-9"
           />
         </div>

@@ -7,7 +7,7 @@ import { useState } from 'react';
 import {
   ArrowLeft, Mail, Phone, Building2, Briefcase, Globe, Globe2, MapPin,
   Linkedin, Trash2, Save, Plus, X, Loader2, Brain, ChevronDown, ChevronUp,
-  RefreshCw, Sparkles, Target, BarChart3,
+  RefreshCw, Gauge, Target, BarChart3,
 } from 'lucide-react';
 
 import {
@@ -437,7 +437,7 @@ export default function LeadDetailPage() {
                 <Textarea
                   value={noteContent}
                   onChange={(e) => setNoteContent(e.target.value)}
-                  placeholder="Add a note..."
+                  placeholder="Add a note"
                   className="min-h-[60px]"
                 />
                 <Button
@@ -754,7 +754,7 @@ function ScoreMini({ score, label }: { score: number | null; label: string }) {
   return (
     <div className="flex items-center justify-between text-sm">
       <span className="text-muted-foreground">{label}</span>
-      <span className={`font-bold ${color}`}>{score}/100</span>
+      <span className={`font-semibold ${color}`}>{score}/100</span>
     </div>
   );
 }
@@ -828,7 +828,7 @@ function LeadIntelligenceCard({ leadId }: { leadId: string }) {
                 <span className="text-sm font-medium">Prospect Score</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-lg font-bold ${(enrichment.prospectScore ?? 0) >= 70 ? 'text-green-500' : (enrichment.prospectScore ?? 0) >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
+                <span className={`text-lg font-semibold ${(enrichment.prospectScore ?? 0) >= 70 ? 'text-green-500' : (enrichment.prospectScore ?? 0) >= 40 ? 'text-yellow-500' : 'text-red-500'}`}>
                   {enrichment.prospectScore ?? '—'}
                 </span>
                 {priorityBadge(enrichment.prospectPriority)}
@@ -861,7 +861,7 @@ function LeadIntelligenceCard({ leadId }: { leadId: string }) {
                 <p className="text-sm text-muted-foreground">{enrichment.aiSummary}</p>
                 {enrichment.aiConfidence && (
                   <div className="mt-1 flex items-center gap-1">
-                    <Sparkles className="h-3 w-3 text-muted-foreground" />
+                    <Gauge className="h-3 w-3 text-muted-foreground" />
                     <ConfidenceBadge confidence={enrichment.aiConfidence} />
                   </div>
                 )}
@@ -1036,11 +1036,11 @@ function WebsiteIntelCard({ leadId, hasWebsite }: { leadId: string; hasWebsite: 
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Website Score</span>
-              <span className={`font-bold ${scoreColor(analysis.websiteScore)}`}>{analysis.websiteScore ?? '—'}/100</span>
+              <span className={`font-semibold ${scoreColor(analysis.websiteScore)}`}>{analysis.websiteScore ?? '—'}/100</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Opportunity</span>
-              <span className={`font-bold ${scoreColor(analysis.opportunityScore)}`}>{analysis.opportunityScore ?? '—'}/100</span>
+              <span className={`font-semibold ${scoreColor(analysis.opportunityScore)}`}>{analysis.opportunityScore ?? '—'}/100</span>
             </div>
             {analysis.opportunityPriority && (
               <div className="flex items-center justify-between text-sm">

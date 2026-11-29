@@ -98,7 +98,7 @@ export function AppHeader({ onToggleSidebar, onOpenCommand }: AppHeaderProps) {
         className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-xl border border-border/80 bg-muted/40 px-3 text-left text-sm text-muted-foreground transition-colors hover:border-border hover:bg-muted/60 sm:flex"
       >
         <Search className="h-4 w-4 shrink-0" />
-        <span className="flex-1">Search anything...</span>
+        <span className="flex-1">Search</span>
         <kbd className="pointer-events-none hidden rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground lg:inline">
           ⌘K
         </kbd>

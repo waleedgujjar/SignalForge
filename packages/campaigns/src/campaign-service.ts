@@ -79,6 +79,7 @@ export class CampaignService {
       duplicateEnrollmentPolicy: string;
       followUpsEnabled?: boolean;
       maxFollowUps?: number;
+      trackOpens?: boolean;
       replyHandlingPolicy?: Record<string, unknown>;
       mailboxIds: string[];
       actorUserId: string;
@@ -129,6 +130,7 @@ export class CampaignService {
         }),
         ...(data.followUpsEnabled !== undefined && { followUpsEnabled: data.followUpsEnabled }),
         ...(data.maxFollowUps !== undefined && { maxFollowUps: data.maxFollowUps }),
+        ...(data.trackOpens !== undefined && { trackOpens: data.trackOpens }),
         ...(data.replyHandlingPolicy !== undefined && {
           replyHandlingPolicy: data.replyHandlingPolicy as Prisma.InputJsonValue,
         }),

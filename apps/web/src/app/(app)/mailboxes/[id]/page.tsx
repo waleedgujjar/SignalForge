@@ -131,7 +131,7 @@ export default function MailboxDetailPage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Daily usage</div>
+          <div className="text-xs text-muted-foreground">Daily usage</div>
           <div className="mt-2">
             <Progress value={usagePercent} className="h-2" />
           </div>
@@ -140,14 +140,14 @@ export default function MailboxDetailPage() {
           </div>
         </Card>
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">SMTP host</div>
+          <div className="text-xs text-muted-foreground">SMTP host</div>
           <div className="mt-1 text-sm">
             {mailbox.smtpHost ? `${mailbox.smtpHost}:${mailbox.smtpPort ?? ''}` : 'Not configured'}
           </div>
           <div className="mt-1 text-xs text-muted-foreground">Encryption: {mailbox.encryptionType}</div>
         </Card>
         <Card className="border-border p-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Timezone</div>
+          <div className="text-xs text-muted-foreground">Timezone</div>
           <div className="mt-1 text-sm">
             {mailbox.usage?.timezone ?? mailbox.timezone ?? 'Workspace default'}
           </div>

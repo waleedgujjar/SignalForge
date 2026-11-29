@@ -54,6 +54,21 @@ export const leadRoutes: FastifyPluginAsync = async (app) => {
     const body = createLeadSchema.parse(request.body);
     const workspaceId = getWorkspaceId(request);
 
+    // One lead per email per workspace (unique index). Answer a duplicate
+    // explicitly instead of letting the constraint surface as a 500.
+    // `?ifExists=return` hands back the existing lead (used by campaign Quick
+    // Add, which only needs a lead to enroll).
+    const existing = await prisma.lead.findFirst({
+      where: { workspaceId, email: { equals: body.email, mode: 'insensitive' } },
+      include: LEAD_INCLUDE,
+    });
+    if (existing) {
+      if ((request.query as { ifExists?: string } | undefined)?.ifExists === 'return') {
+        return reply.status(200).send(existing);
+      }
+      return reply.status(409).send({ error: `A lead with ${existing.email} already exists.`, leadId: existing.id });
+    }
+
     const lead = await prisma.lead.create({
       data: {
         workspaceId,

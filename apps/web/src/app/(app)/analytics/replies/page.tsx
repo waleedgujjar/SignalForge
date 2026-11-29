@@ -146,13 +146,13 @@ export default function AnalyticsRepliesPage() {
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Median</p>
+                    <p className="text-xs text-muted-foreground">Median</p>
                     <p className="mt-1 text-2xl font-semibold">
                       {formatHours(data.replies.responseTime.medianHours)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Average</p>
+                    <p className="text-xs text-muted-foreground">Average</p>
                     <p className="mt-1 text-2xl font-semibold">
                       {formatHours(data.replies.responseTime.averageHours)}
                     </p>
@@ -174,13 +174,13 @@ export default function AnalyticsRepliesPage() {
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Booked</p>
+                    <p className="text-xs text-muted-foreground">Booked</p>
                     <p className="mt-1 text-2xl font-semibold tabular-nums">
                       {data.meetings.booked.toLocaleString()}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Of positive replies
                     </p>
                     <p

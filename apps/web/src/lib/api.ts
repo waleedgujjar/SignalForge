@@ -331,6 +331,8 @@ export interface Campaign {
   replyHandlingPolicy?: ReplyHandlingPolicy;
   followUpsEnabled?: boolean;
   maxFollowUps?: number;
+  /// Adds a hidden 1x1 open-tracking image to the HTML part.
+  trackOpens?: boolean;
   launchedAt?: string | null;
   scheduledAt?: string | null;
   stoppedAt?: string | null;
@@ -897,8 +899,14 @@ export async function fetchLeads(params?: Record<string, string>): Promise<{
   return apiFetch(`/leads${query}`);
 }
 
-export async function createLead(data: Record<string, unknown>): Promise<Lead> {
-  return apiFetch('/leads', { method: 'POST', body: JSON.stringify(data) });
+export async function createLead(
+  data: Record<string, unknown>,
+  options: { returnExisting?: boolean } = {},
+): Promise<Lead> {
+  // returnExisting: if a lead with this email already exists, get it back
+  // instead of a 409 (one lead per email per workspace).
+  const suffix = options.returnExisting ? '?ifExists=return' : '';
+  return apiFetch(`/leads${suffix}`, { method: 'POST', body: JSON.stringify(data) });
 }
 
 export async function fetchLead(id: string): Promise<Lead> {
@@ -2363,6 +2371,10 @@ export interface WarmupMailboxHealth {
 
 export interface WarmupAccountSummary {
   domain: string | null;
+  /// Why the ramp is not climbing (saturated recipient pool, observed spam placement).
+  rampHolds?: string[];
+  /// Max warmup messages one recipient inbox receives per day.
+  perRecipientDailyCap?: number;
   mailbox: {
     id: string;
     emailAddress: string;
@@ -3006,6 +3018,15 @@ export interface DomainAuthSummary {
   expiresAt: string | null;
   lastError: string | null;
   recommendations: string[];
+  /// DMARC aggregate reporting + public domain blocklists. null when the domain
+  /// was last checked before these were recorded.
+  reputation?: DomainReputation | null;
+}
+
+export interface DomainReputation {
+  dmarcRua: string[];
+  dmarcReportingEnabled: boolean;
+  blocklists: Array<{ list: string; status: 'LISTED' | 'CLEAN' | 'UNKNOWN'; code: string | null; detail?: string | null }>;
 }
 
 export interface MailboxVelocity {
@@ -4562,4 +4583,105 @@ export async function getStagingExportUrl(
 
 export async function deleteStagingDataset(id: string): Promise<void> {
   return apiFetch(`/staging/datasets/${id}`, { method: 'DELETE' });
+}
+
+
+// ─── Inbox placement tests ────────────────────────────────────────────────────
+
+export type PlacementFolder =
+  | 'UNREPORTED'
+  | 'PRIMARY'
+  | 'INBOX'
+  | 'PROMOTIONS'
+  | 'UPDATES'
+  | 'SPAM'
+  | 'NOT_RECEIVED'
+  | 'OTHER';
+
+export interface PlacementSummaryCounts {
+  total: number;
+  sent: number;
+  failed: number;
+  reported: number;
+  inbox: number;
+  spam: number;
+  other: number;
+}
+
+export interface PlacementResult {
+  id: string;
+  testId: string;
+  seedEmail: string;
+  provider: string;
+  sendStatus: 'PENDING' | 'SENT' | 'FAILED';
+  sendError: string | null;
+  sentAt: string | null;
+  observedFolder: PlacementFolder;
+  reportedAt: string | null;
+  note: string | null;
+}
+
+export interface PlacementTest {
+  id: string;
+  mailboxId: string;
+  campaignId: string | null;
+  fromEmail: string;
+  subject: string;
+  body: string;
+  trackOpens: boolean;
+  createdAt: string;
+  mailbox?: { emailAddress: string };
+  campaign?: { id: string; name: string } | null;
+  results: PlacementResult[];
+  summary: PlacementSummaryCounts;
+}
+
+export interface PlacementComparison {
+  mailboxId: string;
+  fromEmail: string;
+  tests: number;
+  lastTestAt: string;
+  overall: PlacementSummaryCounts;
+  byProvider: Record<string, PlacementSummaryCounts>;
+}
+
+export async function fetchPlacementTests(params: { mailboxId?: string; limit?: number } = {}): Promise<{
+  tests: PlacementTest[];
+}> {
+  const query = new URLSearchParams();
+  if (params.mailboxId) query.set('mailboxId', params.mailboxId);
+  if (params.limit) query.set('limit', String(params.limit));
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+  return apiFetch(`/deliverability/placement-tests${suffix}`);
+}
+
+export async function fetchPlacementComparison(days = 30): Promise<{
+  mailboxes: PlacementComparison[];
+  days: number;
+  note: string;
+}> {
+  return apiFetch(`/deliverability/placement-tests/compare?days=${days}`);
+}
+
+export async function createPlacementTest(data: {
+  mailboxId: string;
+  campaignId?: string | null;
+  seedEmails: string[];
+  subject?: string;
+  body?: string;
+  trackOpens?: boolean;
+}): Promise<PlacementTest> {
+  // Sends one message per seed over SMTP; allow longer than the default timeout.
+  return apiFetch('/deliverability/placement-tests', { method: 'POST', body: JSON.stringify(data) }, 120_000);
+}
+
+export async function reportPlacementResult(
+  testId: string,
+  resultId: string,
+  data: { observedFolder: PlacementFolder; note?: string | null },
+): Promise<PlacementResult> {
+  return apiFetch(`/deliverability/placement-tests/${testId}/results/${resultId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  });
 }

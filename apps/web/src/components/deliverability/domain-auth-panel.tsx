@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DnsStatusBadge } from './health-tier-badge';
-import { checkDomainHealth, type DomainAuthSummary } from '@/lib/api';
+import { checkDomainHealth, type DomainAuthSummary, type DomainReputation } from '@/lib/api';
 
 export function DomainAuthPanel({ domain }: { domain: DomainAuthSummary }) {
   const queryClient = useQueryClient();
@@ -66,6 +66,8 @@ export function DomainAuthPanel({ domain }: { domain: DomainAuthSummary }) {
           </p>
         )}
 
+        {domain.reputation && <ReputationRows reputation={domain.reputation} />}
+
         {domain.dkimStatus === 'UNKNOWN' && (
           <div className="space-y-2 rounded-md border border-border bg-muted/30 p-3">
             <Label htmlFor={`selector-${domain.domain}`} className="text-xs">
@@ -109,6 +111,49 @@ export function DomainAuthPanel({ domain }: { domain: DomainAuthSummary }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+const BLOCKLIST_TONE: Record<string, string> = {
+  LISTED: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',
+  CLEAN: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  UNKNOWN: 'border-border bg-muted text-muted-foreground',
+};
+
+function ReputationRows({ reputation }: { reputation: DomainReputation }) {
+  return (
+    <div className="space-y-2 rounded-md border border-border p-3">
+      <p className="text-xs">
+        <span className="font-medium">DMARC reports: </span>
+        {reputation.dmarcReportingEnabled ? (
+          <span className="text-muted-foreground">sent to {reputation.dmarcRua.join(', ')}</span>
+        ) : (
+          <span className="text-amber-700 dark:text-amber-300">
+            not collected — the record has no rua= address
+          </span>
+        )}
+      </p>
+      {reputation.blocklists.length > 0 && (
+        <div className="space-y-1">
+          <p className="text-xs font-medium">Domain blocklists</p>
+          <div className="flex flex-wrap gap-2">
+            {reputation.blocklists.map((entry) => (
+              <span
+                key={entry.list}
+                title={entry.detail ?? entry.code ?? undefined}
+                className={`rounded border px-2 py-0.5 text-[11px] ${BLOCKLIST_TONE[entry.status] ?? BLOCKLIST_TONE.UNKNOWN}`}
+              >
+                {entry.list}: {entry.status.toLowerCase()}
+              </span>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Not listed is not the same as a good reputation: Gmail and Microsoft keep their own private
+            reputation, which only inbox placement tests reveal.
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 

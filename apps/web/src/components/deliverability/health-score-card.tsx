@@ -53,7 +53,7 @@ export function HealthScoreCard({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-end gap-3">
-          <span className="text-4xl font-bold tracking-tight text-foreground">{score}</span>
+          <span className="text-4xl font-semibold tracking-tight text-foreground">{score}</span>
           <span className="pb-1 text-sm text-muted-foreground">/ 100</span>
         </div>
         <Progress value={score} />

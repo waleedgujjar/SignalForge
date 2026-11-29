@@ -1,4 +1,5 @@
 import { Badge } from '@/components/ui/badge';
+import { SignalMeter, type SignalLevel } from '@/components/signal-meter';
 import type { DnsCheckStatus, HealthTier, ProtectionLevel } from '@/lib/api';
 
 const TIER_LABELS: Record<HealthTier, string> = {
@@ -11,16 +12,22 @@ const TIER_LABELS: Record<HealthTier, string> = {
 
 type BadgeVariant = 'default' | 'secondary' | 'success' | 'warning' | 'destructive' | 'outline';
 
-const TIER_VARIANTS: Record<HealthTier, BadgeVariant> = {
-  EXCELLENT: 'success',
-  HEALTHY: 'success',
-  NEEDS_ATTENTION: 'warning',
-  AT_RISK: 'warning',
-  CRITICAL: 'destructive',
+const TIER_LEVELS: Record<HealthTier, SignalLevel> = {
+  EXCELLENT: 4,
+  HEALTHY: 3,
+  NEEDS_ATTENTION: 2,
+  AT_RISK: 2,
+  CRITICAL: 1,
 };
 
+/// Health tier on the signal meter (SignalForge's health signature).
 export function HealthTierBadge({ tier }: { tier: HealthTier }) {
-  return <Badge variant={TIER_VARIANTS[tier]}>{TIER_LABELS[tier]}</Badge>;
+  return (
+    <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+      <SignalMeter level={TIER_LEVELS[tier]} label={TIER_LABELS[tier]} />
+      {TIER_LABELS[tier]}
+    </span>
+  );
 }
 
 const PROTECTION_LABELS: Record<ProtectionLevel, string> = {

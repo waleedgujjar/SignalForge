@@ -50,6 +50,22 @@ function handleError(error: unknown, reply: FastifyReply) {
   return reply.status(500).send({ error: 'Internal server error' });
 }
 
+function domainReputationOf(raw: unknown) {
+  const value = raw as
+    | {
+        dmarc?: { record?: string | null; rua?: string[]; ruf?: string[]; pct?: number | null };
+        blocklists?: Array<{ list: string; status: string; code: string | null; detail?: string | null }>;
+      }
+    | null
+    | undefined;
+  if (!value || (!value.dmarc && !value.blocklists)) return null;
+  return {
+    dmarcRua: value.dmarc?.rua ?? [],
+    dmarcReportingEnabled: (value.dmarc?.rua ?? []).length > 0,
+    blocklists: value.blocklists ?? [],
+  };
+}
+
 export const deliverabilityRoutes: FastifyPluginAsync = async (app) => {
   app.addHook('preHandler', requireWorkspaceGuard().preHandler);
 
@@ -305,6 +321,7 @@ export const deliverabilityRoutes: FastifyPluginAsync = async (app) => {
             expiresAt: null,
             lastError: null,
             recommendations: [],
+            reputation: null,
           };
         }
         return {
@@ -319,6 +336,9 @@ export const deliverabilityRoutes: FastifyPluginAsync = async (app) => {
           expiresAt: record.expiresAt,
           lastError: record.lastError,
           recommendations: buildDomainRecommendations(record),
+          // DMARC aggregate reporting + public domain blocklists (best-effort;
+          // a clean blocklist result does not prove good mailbox-provider reputation).
+          reputation: domainReputationOf(record.rawResults),
         };
       });
 

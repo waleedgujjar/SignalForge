@@ -8,6 +8,10 @@ import {
   leadToVariableContext,
   buildUnsubscribeUrl,
   buildTrackingPixelUrl,
+  buildCampaignMessage,
+  isPublicLinkBase,
+  parseTrackingHosts,
+  resolveLinkBase,
   resolveVerificationPolicy,
 } from '@signalforge/email';
 import {
@@ -330,24 +334,42 @@ export async function processEmailSendJob(data: EmailSendJobData): Promise<Pipel
   let delivered: { messageId: string | null } | null = null;
 
   try {
-    const listUnsubscribeUrl = buildUnsubscribeUrl(env.API_URL, data.campaignId, data.leadId, env.SESSION_SECRET);
+    // Unsubscribe + tracking links use the branded host for the sending domain
+    // when one is configured (TRACKING_HOSTS), so links match the From domain.
+    const linkBase = resolveLinkBase(mailbox.emailAddress, {
+      apiUrl: env.API_URL,
+      publicApiUrl: env.PUBLIC_API_URL,
+      trackingHosts: parseTrackingHosts(env.TRACKING_HOSTS),
+    });
+    if (!isPublicLinkBase(linkBase)) {
+      // Campaign validation blocks launches in this state; this catches
+      // campaigns that were already running when the config was wrong.
+      logSendingEvent('Email links use a host recipients cannot reach — set PUBLIC_API_URL or TRACKING_HOSTS', {
+        jobId: job.id,
+        status: 'link_host_not_public',
+        linkBase,
+      });
+    }
+    const listUnsubscribeUrl = buildUnsubscribeUrl(linkBase, data.campaignId, data.leadId, env.SESSION_SECRET);
 
-    // Open tracking: an opaque per-email id drives the pixel URL. Build the HTML
-    // from the already-rendered body (after variable/spintax substitution) and
-    // append a 1x1 pixel, so the tracker is never scanned as a template token and
-    // the layout is unaffected. The plain-text part stays pixel-free.
-    const trackingId = randomUUID();
+    // Open tracking (per campaign): an opaque per-email id drives a 1x1 image
+    // appended to the HTML built from the already-rendered body, so the tracker
+    // is never scanned as a template token. The plain-text part stays pixel-free.
+    const trackingId = campaign.trackOpens ? randomUUID() : null;
+    const pixelUrl = trackingId ? buildTrackingPixelUrl(linkBase, trackingId, env.SESSION_SECRET) : null;
     // A visible opt-out in the body (CAN-SPAM, and expected by mailbox
     // providers) in addition to the List-Unsubscribe header.
-    const renderedBody = `${policy.renderedBody ?? bodyTemplate}\n\n${UNSUBSCRIBE_FOOTER_TEXT} ${listUnsubscribeUrl}`;
-    const pixelUrl = buildTrackingPixelUrl(env.API_URL, trackingId, env.SESSION_SECRET);
-    const htmlBody = `${(policy.renderedBody ?? bodyTemplate).replace(/\n/g, '<br>')}<br><br><span style="font-size:12px;color:#6b7280">${UNSUBSCRIBE_FOOTER_TEXT} <a href="${escapeHtml(listUnsubscribeUrl)}" style="color:#6b7280">unsubscribe</a></span><img src="${pixelUrl}" alt="" width="1" height="1" style="display:none;width:1px;height:1px;border:0;overflow:hidden" />`;
+    const outbound = buildCampaignMessage({
+      renderedBody: policy.renderedBody ?? bodyTemplate,
+      unsubscribeUrl: listUnsubscribeUrl,
+      pixelUrl,
+    });
 
     const sendResult = await provider.send({
       to: lead.email,
       subject: policy.renderedSubject ?? subjectTemplate,
-      body: renderedBody,
-      html: htmlBody,
+      body: outbound.text,
+      html: outbound.html,
       listUnsubscribeUrl,
     });
     delivered = { messageId: sendResult.messageId ?? null };
@@ -728,12 +750,3 @@ async function recordDeliveredAfterBookkeepingError(
   return { ok: true, providerMessageId: delivered.messageId };
 }
 
-const UNSUBSCRIBE_FOOTER_TEXT = "If you'd rather not hear from me again:";
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}

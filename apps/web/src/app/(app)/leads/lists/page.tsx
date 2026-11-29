@@ -93,7 +93,7 @@ export default function ListsPage() {
               <Textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Optional description..."
+                placeholder="Optional description"
                 className="min-h-[60px]"
               />
             </div>

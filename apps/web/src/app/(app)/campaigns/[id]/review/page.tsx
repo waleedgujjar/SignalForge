@@ -255,7 +255,7 @@ export default function CampaignReviewPage() {
                   setRecipientSearch(e.target.value);
                   setRecipientIndex(0);
                 }}
-                placeholder="Search recipients..."
+                placeholder="Search recipients"
                 className="pl-10"
               />
             </div>
@@ -332,7 +332,7 @@ export default function CampaignReviewPage() {
               ) : preview ? (
                 <div className="space-y-3 rounded-md border border-border">
                   <div className="flex items-center justify-between border-b border-border px-4 py-2">
-                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       {currentRecipient && overrides[currentRecipient.leadId]?.subjectOverride != null
                         ? 'Personalized (override)'
                         : 'Preview'}
@@ -375,7 +375,7 @@ export default function CampaignReviewPage() {
                   {editing ? (
                     <div className="space-y-3 px-4 py-3">
                       <div>
-                        <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <label className="text-xs font-medium text-muted-foreground">
                           Subject (template with {'{{variables}}'}  )
                         </label>
                         <Input
@@ -385,7 +385,7 @@ export default function CampaignReviewPage() {
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        <label className="text-xs font-medium text-muted-foreground">
                           Body (template with {'{{variables}}'}  )
                         </label>
                         <textarea
@@ -429,11 +429,11 @@ export default function CampaignReviewPage() {
                   ) : (
                     <>
                       <div className="border-b border-border px-4 py-3">
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Subject</p>
+                        <p className="text-xs font-medium text-muted-foreground">Subject</p>
                         <p className="mt-1 text-sm font-medium">{preview.subject}</p>
                       </div>
                       <div className="px-4 py-3">
-                        <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Body</p>
+                        <p className="text-xs font-medium text-muted-foreground">Body</p>
                         <div className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{preview.body}</div>
                       </div>
                     </>

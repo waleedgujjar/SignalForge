@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatRate } from '@/components/analytics/kpi-card';
 import { fetchAnalyticsOverview, type AnalyticsQuery } from '@/lib/api';
@@ -32,36 +32,31 @@ export function DashboardAnalyticsSummary() {
   ];
 
   return (
-    <Card className="border-border">
-      <CardHeader className="pb-3">
+    <Card className="shadow-none">
+      <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <CardTitle className="text-base font-semibold">Last 7 days</CardTitle>
-            <CardDescription>Outbound performance at a glance</CardDescription>
-          </div>
+          <CardTitle>Last 7 days</CardTitle>
           <Button asChild variant="ghost" size="sm">
-            <Link href="/analytics">Open analytics</Link>
+            <Link href="/analytics">Analytics</Link>
           </Button>
         </div>
       </CardHeader>
       <CardContent>
         {overviewQuery.isLoading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3">
             {tiles.map((tile) => (
-              <Skeleton key={tile.label} className="h-14" />
+              <Skeleton key={tile.label} className="h-10" />
             ))}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="divide-y divide-border">
             {tiles.map((tile) => (
-              <div key={tile.label}>
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {tile.label}
-                </p>
-                <p className="mt-1 text-2xl font-semibold tabular-nums">{tile.value}</p>
+              <div key={tile.label} className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-sm text-muted-foreground">{tile.label}</dt>
+                <dd className="font-mono text-xl font-medium tabular-nums">{tile.value}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         )}
       </CardContent>
     </Card>

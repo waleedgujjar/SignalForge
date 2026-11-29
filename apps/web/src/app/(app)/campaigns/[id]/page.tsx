@@ -116,6 +116,15 @@ export default function CampaignOverviewPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const trackingMutation = useMutation({
+    mutationFn: (trackOpens: boolean) => updateCampaign(params.id, { trackOpens }),
+    onSuccess: (_data, trackOpens) => {
+      toast.success(trackOpens ? 'Open tracking on' : 'Open tracking off');
+      invalidate();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   if (isLoading || !campaign) {
     return <Skeleton className="h-40 w-full" />;
   }
@@ -246,6 +255,33 @@ export default function CampaignOverviewPage() {
                 onCheckedChange={(checked) =>
                   replyHandlingMutation.mutate({ detectUnsubscribe: checked })
                 }
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Open tracking</CardTitle>
+            <CardDescription>
+              Adds a hidden 1x1 image to each email. Hidden tracking images are a negative spam
+              signal for young domains, and opens are unreliable (image proxies, blocking,
+              security scanners), so they never prove inbox placement.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+              <div>
+                <Label htmlFor="track-opens">Track opens</Label>
+                <p className="text-xs text-muted-foreground">
+                  Applies to emails sent from now on. The unsubscribe link is always included.
+                </p>
+              </div>
+              <Switch
+                id="track-opens"
+                checked={campaign.trackOpens ?? true}
+                disabled={trackingMutation.isPending}
+                onCheckedChange={(checked) => trackingMutation.mutate(checked)}
               />
             </div>
           </CardContent>

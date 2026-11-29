@@ -98,6 +98,18 @@ export class SendingJobService {
     let created = 0;
     let skipped = 0;
 
+    // Space first emails out: each send is scheduled min..max minutes after the
+    // PREVIOUS one, not after launch. Offsetting every lead from `now` scheduled
+    // the whole list within one 2–5 minute window — a burst of identical mail
+    // that mailbox providers treat as bulk. Continue after any already-queued
+    // first emails so re-bootstrapping (new leads added) does not burst either.
+    const lastQueued = await prisma.sendingJob.findFirst({
+      where: { campaignId, status: { in: ['PENDING', 'SCHEDULED', 'RETRYING'] } },
+      orderBy: { scheduledAt: 'desc' },
+      select: { scheduledAt: true },
+    });
+    let cursor = lastQueued?.scheduledAt && lastQueued.scheduledAt > now ? lastQueued.scheduledAt : now;
+
     for (const cl of campaign.campaignLeads) {
       const existing = await prisma.sendingJob.findUnique({
         where: {
@@ -112,10 +124,11 @@ export class SendingJobService {
         continue;
       }
       const next = calculateNextSendTime({
-        now,
+        now: cursor,
         baseDelayDays: 0,
         config: scheduleConfig,
       });
+      cursor = next.scheduledAt;
       await this.createJob({
         workspaceId,
         campaignId,

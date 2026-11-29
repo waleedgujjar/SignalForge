@@ -11,9 +11,13 @@ import {
 } from './schedule-calculator.js';
 import { warmupJobService } from './job-service.js';
 import { warmupConfigService } from './config-service.js';
-import { defaultRecipientProvider, type WarmupRecipientProvider } from './recipient-provider.js';
+import {
+  defaultRecipientProvider,
+  maxWarmupPerRecipientPerDay,
+  type WarmupRecipientProvider,
+} from './recipient-provider.js';
 import { renderWarmupTemplate } from './templates.js';
-import { getDomainAuthHold, getReputationHold } from './warmup-gate.js';
+import { getDomainAuthHold, getPlacementHold, getRecipientPoolHold, getReputationHold } from './warmup-gate.js';
 import { logWarmupEvent } from './activity.js';
 import { parseWeekdays } from './eligibility.js';
 import type { WarmupQueuePayload } from './types.js';
@@ -33,6 +37,7 @@ export class WarmupSchedulerService {
   constructor(
     private readonly warmupQueue: Queue<WarmupQueuePayload>,
     private readonly recipientProvider: WarmupRecipientProvider = defaultRecipientProvider,
+    private readonly maxPerRecipientPerDay: number = maxWarmupPerRecipientPerDay(),
   ) {}
 
   async planDailyWarmupJobs(now: Date = new Date()): Promise<{ planned: number }> {
@@ -103,16 +108,21 @@ export class WarmupSchedulerService {
         workspaceId: config.workspaceId,
         mailboxId: config.mailboxId,
         excludeEmail: config.mailbox.emailAddress,
+        usageDate: toUsageDate(usageDateStr),
+        maxPerRecipientPerDay: this.maxPerRecipientPerDay,
       });
       if (!recipient) {
-        logWarmupEvent('Skipping slot: no eligible warmup recipient', {
+        // Either no consented recipients, or every recipient already has the
+        // per-recipient daily maximum. Remaining slots would only flood the same
+        // inboxes, so stop planning for today.
+        logWarmupEvent('Skipping remaining slots: no warmup recipient with capacity today', {
           workspaceId: config.workspaceId,
           mailboxId: config.mailboxId,
           configId: config.id,
           slotIndex: i,
-          status: 'skipped_no_recipient',
+          status: 'skipped_no_recipient_capacity',
         });
-        continue;
+        break;
       }
       const template = renderWarmupTemplate({
         slotIndex: i,
@@ -180,15 +190,32 @@ export class WarmupSchedulerService {
       // Hold the ramp on any real deliverability signal: a DEGRADED/UNHEALTHY
       // composite health, a reputation-protection state (AT_RISK/CRITICAL, which
       // the engine derives from bounce/complaint rates), or failing domain auth.
-      const [authHold, reputationHold] = await Promise.all([
+      // Also hold when the consented recipient pool is saturated, and when the
+      // latest observed inbox placement shows mail landing in spam — SMTP
+      // acceptance alone says nothing about placement.
+      const [authHold, reputationHold, poolHold, placementHold] = await Promise.all([
         getDomainAuthHold(config.workspaceId, config.mailbox.emailAddress),
         getReputationHold(config.mailboxId),
+        getRecipientPoolHold(config.workspaceId, this.maxPerRecipientPerDay),
+        getPlacementHold(config.mailboxId, now),
       ]);
       const holdRamp =
         config.mailbox.healthStatus === 'DEGRADED' ||
         config.mailbox.healthStatus === 'UNHEALTHY' ||
         authHold.held ||
-        reputationHold.held;
+        reputationHold.held ||
+        poolHold.held ||
+        placementHold.held;
+      if (poolHold.held || placementHold.held) {
+        logWarmupEvent('Warmup ramp held', {
+          workspaceId: config.workspaceId,
+          mailboxId: config.mailboxId,
+          configId: config.id,
+          currentLimit: config.currentDailyLimit,
+          status: 'ramp_held',
+          reason: (placementHold.reason ?? poolHold.reason ?? '').slice(0, 300),
+        });
+      }
       const result = computeCurrentLimit({
         startingDailyLimit: config.startingDailyLimit,
         maximumDailyLimit: config.maximumDailyLimit,
